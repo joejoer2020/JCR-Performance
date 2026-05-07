@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JJ #10">
+<meta name="theme-color" content="#0a0a0a">
+<title>JJ #10 — Performance App</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;900&family=Barlow:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1c1c1c;
+    --border: rgba(255,255,255,0.07);
+    --gold: #d4a843;
+    --gold-dim: rgba(212,168,67,0.12);
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.1);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.1);
+    --blue: #60a5fa;
+    --blue-dim: rgba(96,165,250,0.1);
+    --text: #f0ede8;
+    --muted: rgba(240,237,232,0.45);
+    --mono: 'DM Mono', monospace;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+  html { background: var(--bg); }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREEN SYSTEM ── */
+  .screen { display: none; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+  .screen.active { display: flex; }
+
+  /* ── STATUS BAR SPACER ── */
+  .status-spacer { height: calc(var(--safe-top) + 12px); flex-shrink: 0; }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px 14px;
+    flex-shrink: 0;
+  }
+  .topbar-logo {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--gold);
+    letter-spacing: 0.05em;
+  }
+  .topbar-date {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── SCROLL CONTENT ── */
+  .scroll-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px;
+    padding-bottom: calc(var(--safe-bottom) + 90px);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0; right: 0;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding-bottom: var(--safe-bottom);
+    z-index: 100;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 4px 8px;
+    gap: 4px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-item.active { color: var(--gold); }
+  .nav-icon { font-size: 20px; line-height: 1; }
+
+  /* ── TYPOGRAPHY ── */
+  .section-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+  .page-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin-bottom: 20px;
+  }
+  .page-title span { color: var(--gold); }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card-gold { border-color: rgba(212,168,67,0.3); }
+  .card-green { border-color: rgba(34,197,94,0.25); }
+  .card-red { border-color: rgba(239,68,68,0.25); }
+  .card-blue { border-color: rgba(96,165,250,0.25); }
+
+  /* ── STAT ROW ── */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 10px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 26px;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* ── FORM ELEMENTS ── */
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+    padding: 10px 12px;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: rgba(212,168,67,0.5);
+  }
+  .form-textarea { resize: none; min-height: 70px; }
+  .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23d4a843' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+
+  /* ── SLIDER ── */
+  .slider-row { display: flex; align-items: center; gap: 10px; }
+  .slider {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--surface2);
+    outline: none;
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+  }
+  .slider-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--gold);
+    min-width: 24px;
+    text-align: center;
+  }
+
+  /* ── BUTTONS ── */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); opacity: 0.9; }
+  .btn-gold { background: var(--gold); color: #000; }
+  .btn-outline { background: transparent; color: var(--gold); border: 1.5px solid var(--gold); }
+  .btn-surface { background: var(--surface2); color: var(--text); }
+  .btn-sm { padding: 9px 14px; font-size: 12px; width: auto; border-radius: 8px; }
+
+  /* ── AI RESPONSE ── */
+  .ai-box {
+    background: var(--gold-dim);
+    border: 1px solid rgba(212,168,67,0.25);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .ai-box-header {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ai-box-header::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  .ai-content { font-size: 13px; color: var(--text); line-height: 1.7; }
+  .ai-content strong { color: var(--gold); }
+
+  /* ── LOADING ── */
+  .loading-dots { display: inline-flex; gap: 4px; }
+  .loading-dots span {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: bounce 1.2s infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  /* ── DAY BLOCKS ── */
+  .day-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .day-card.today { border-color: rgba(212,168,67,0.5); }
+  .day-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--surface2);
+    cursor: pointer;
+  }
+  .day-header-left { display: flex; align-items: center; gap: 10px; }
+  .day-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--gold);
+    min-width: 28px;
+  }
+  .day-info { }
+  .day-name-text {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .day-theme {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+  .day-expand { color: var(--muted); font-size: 16px; transition: transform 0.2s; }
+  .day-expand.open { transform: rotate(180deg); }
+  .day-body-content {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+  .day-body-content.open { display: block; }
+  .session-block { margin-bottom: 14px; }
+  .session-block:last-child { margin-bottom: 0; }
+  .session-time {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--gold);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .session-title { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+  .session-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    margin-right: 4px;
+    margin-bottom: 6px;
+  }
+  .tag-tech { background: rgba(167,139,250,0.15); color: #a78bfa; }
+  .tag-lact { background: var(--gold-dim); color: var(--gold); }
+  .tag-power { background: var(--red-dim); color: var(--red); }
+  .tag-gym { background: rgba(251,146,60,0.12); color: #fb923c; }
+  .tag-rest { background: var(--green-dim); color: var(--green); }
+  .tag-set { background: var(--blue-dim); color: var(--blue); }
+
+  /* ── ACTIVATION CHECKLIST ── */
+  .exercise-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .exercise-item:last-child { border-bottom: none; }
+  .check-circle {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .check-circle.checked { background: var(--green); border-color: var(--green); }
+  .check-circle.checked::after { content: '✓'; color: #000; font-size: 12px; font-weight: 700; }
+  .exercise-info { flex: 1; }
+  .exercise-name { font-weight: 600; font-size: 13px; margin-bottom: 2px; }
+  .exercise-detail { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .exercise-phase {
+    font-family: var(--mono);
+    font-size: 8px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    margin-top: 14px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+  .progress-text { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  /* ── HOME SCREEN ── */
+  .home-hero {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--bg) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-hero::after {
+    content: '10';
+    position: absolute;
+    right: -10px; top: -20px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 120px;
+    color: rgba(212,168,67,0.05);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .home-greeting {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .home-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+  .quick-action {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .quick-action:active { border-color: var(--gold); }
+  .qa-icon { font-size: 24px; flex-shrink: 0; }
+  .qa-label { font-weight: 600; font-size: 13px; }
+  .qa-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+  .qa-arrow { margin-left: auto; color: var(--muted); font-size: 16px; }
+
+  /* ── PILL TABS ── */
+  .pill-tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .pill-tabs::-webkit-scrollbar { display: none; }
+  .pill-tab {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: var(--mono);
+  }
+  .pill-tab.active { background: var(--gold); color: #000; border-color: var(--gold); font-weight: 600; }
+
+  /* ── DIVIDER ── */
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+  /* ── BADGE ── */
+  .badge {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .badge-gold { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(212,168,67,0.3); }
+  .badge-green { background: var(--green-dim); color: var(--green); }
+  .badge-red { background: var(--red-dim); color: var(--red); }
+  .badge-today { background: var(--gold); color: #000; font-weight: 700; }
+
+  /* ── INSTALL BANNER ── */
+  .install-banner {
+    background: var(--blue-dim);
+    border: 1px solid rgba(96,165,250,0.25);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .install-banner strong { color: var(--blue); }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ HOME ═══════════════════════════ -->
+<div class="screen active" id="screen-home">
+  <div class="status-spacer"></div>
+  <div class="topbar">
+    <div class="topbar-logo">JJ // #10</div>
+    <div class="topbar-date" id="home-date"></div>
+  </div>
+  <div class="scroll-content">
+
+    <div class="install-banner">
+      <strong>Add to Home Screen:</strong> Tap the Share button in Safari → "Add to Home Screen" → tap Add. Opens full-screen like a native app.
+    </div>
+
+    <div class="home-hero">
+      <div class="home-greeting" id="greeting-text">Good morning</div>
+      <div class="home-name">Joe-Joe<br><span style="color:var(--gold)">Richardson</span></div>
+      <div style="font-family:var(--mono); font-size:9px; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase;" id="training-day-label">Season 2026/27</div>
+    </div>
+
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-num">20</div>
+        <div class="stat-label">Goal Target</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">20</div>
+        <div class="stat-label">Assist Target</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="days-to-preseason">—</div>
+        <div class="stat-label">Days to Pre-S</div>
+      </div>
+    </div>
+
+    <div class="quick-action" onclick="goTo('screen-checkin')">
+      <div class="qa-icon">📋</div>
+      <div>
+        <div class="qa-label">Morning Check-In</div>
+        <div class="qa-sub">Log weight, sleep, readiness</div>
+      </div>
+      <div class="qa-arrow">›</div>
+    </div>
+
+    <div class="quick-action" onclick="goTo('screen-post')">
+      <div class="qa-icon">⚡</div>
+      <div>
+        <div class="qa-label">Post-Training Check-In</div>
+        <div class="qa-sub">Get your add-on recommendation</div>
+      </div>
+      <div class="qa-arrow">›</div>
+    </div>
+
+    <div class="quick-action" onclick="goTo('screen-schedule')">
+      <div class="qa-icon">📅</div>
+      <div>
+        <div class="qa-label">Training Schedule</div>
+        <div class="qa-sub">14-day individual block</div>
+      </div>
+      <div class="qa-arrow">›</div>
+    </div>
+
+    <div class="quick-action" onclick="goTo('screen-activation')">
+      <div class="qa-icon">🔥</div>
+      <div>
+        <div class="qa-label">Activation Protocol</div>
+        <div class="qa-sub">Pre-training checklist</div>
+      </div>
+      <div class="qa-arrow">›</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════ MORNING CHECK-IN ═══════════════════════════ -->
+<div class="screen" id="screen-checkin">
+  <div class="status-spacer"></div>
+  <div class="topbar">
+    <div style="cursor:pointer; color:var(--muted); font-size:20px;" onclick="goTo('screen-home')">‹</div>
+    <div class="topbar-logo">Morning Check-In</div>
+    <div style="width:24px;"></div>
+  </div>
+  <div class="scroll-content">
+
+    <div class="section-tag">Daily Log</div>
+    <div class="page-title">How are you<br><span>today?</span></div>
+
+    <div class="form-group">
+      <label class="form-label">Weight (kg)</label>
+      <input class="form-input" type="number" step="0.1" id="ci-weight" placeholder="e.g. 75.8">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Sleep — hours</label>
+      <input class="form-input" type="number" step="0.5" id="ci-sleep-hours" placeholder="e.g. 7.5">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Sleep quality — <span id="sleep-q-val" style="color:var(--gold)">7</span>/10</label>
+      <div class="slider-row">
+        <input type="range" class="slider" min="1" max="10" value="7" id="ci-sleep-q" oninput="document.getElementById('sleep-q-val').textContent=this.value">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Overall readiness — <span id="readiness-val" style="color:var(--gold)">7</span>/10</label>
+      <div class="slider-row">
+        <input type="range" class="slider" min="1" max="10" value="7" id="ci-readiness" oninput="document.getElementById('readiness-val').textContent=this.value">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Soreness — location + severity</label>
+      <input class="form-input" type="text" id="ci-soreness" placeholder="e.g. Left hamstring 3/10, general legs 2/10">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Today's planned sessions</label>
+      <input class="form-input" type="text" id="ci-session" placeholder="e.g. Day 4 — WSA intervals + weak foot finishing">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Yesterday's nutrition (brief)</label>
+      <textarea class="form-textarea" id="ci-nutrition" placeholder="e.g. Oats + protein AM, chicken rice lunch, pasta dinner — hit protein target"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Anything notable (mood, stress, injury signals)</label>
+      <textarea class="form-textarea" id="ci-notes" placeholder="e.g. Slight right knee tightness after yesterday's sprints..."></textarea>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Water intake yesterday (litres)</label>
+      <input class="form-input" type="number" step="0.5" id="ci-water" placeholder="Target: 3L on training days">
+    </div>
+
+    <button class="btn btn-gold" onclick="submitMorningCheckin()">Analyse My Day →</button>
+
+    <div id="morning-ai-response" style="display:none;">
+      <div class="ai-box">
+        <div class="ai-box-header">Claude's Assessment</div>
+        <div class="ai-content" id="morning-ai-text"></div>
+      </div>
+    </div>
+
+    <div style="height: 20px;"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ POST-TRAINING CHECK-IN ═══════════════════════════ -->
+<div class="screen" id="screen-post">
+  <div class="status-spacer"></div>
+  <div class="topbar">
+    <div style="cursor:pointer; color:var(--muted); font-size:20px;" onclick="goTo('screen-home')">‹</div>
+    <div class="topbar-logo">Post-Training</div>
+    <div style="width:24px;"></div>
+  </div>
+  <div class="scroll-content">
+
+    <div class="section-tag">Add-On Recommendation</div>
+    <div class="page-title">Training<br><span>done.</span> What's next?</div>
+
+    <div class="form-group">
+      <label class="form-label">Match day reference</label>
+      <select class="form-select" id="pt-matchday">
+        <option value="">Select match day...</option>
+        <option value="MD">Match Day</option>
+        <option value="MD+1">MD+1 (Day after match)</option>
+        <option value="MD+2">MD+2</option>
+        <option value="MD-3">MD-3 (3 days before match)</option>
+        <option value="MD-2">MD-2 (2 days before match)</option>
+        <option value="MD-1">MD-1 (Day before match)</option>
+        <option value="individual">Individual training block</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Session type today</label>
+      <select class="form-select" id="pt-session-type">
+        <option value="">Select session type...</option>
+        <option value="high_intensity">High intensity — sprints, pressing, hard running</option>
+        <option value="medium">Medium — tactical, some running, mixed</option>
+        <option value="technical">Technical / tactical — low physical load</option>
+        <option value="gym_heavy">Gym — heavy lower body</option>
+        <option value="gym_upper">Gym — upper body</option>
+        <option value="lactate">Lactate / fitness run (GA2 or WSA)</option>
+        <option value="recovery">Light recovery session</option>
+        <option value="rest">Rest day</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Session duration (minutes)</label>
+      <input class="form-input" type="number" id="pt-duration" placeholder="e.g. 90">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Legs feeling right now — <span id="legs-val" style="color:var(--gold)">6</span>/10</label>
+      <div class="slider-row">
+        <span style="font-size:11px;color:var(--muted)">Dead</span>
+        <input type="range" class="slider" min="1" max="10" value="6" id="pt-legs" oninput="document.getElementById('legs-val').textContent=this.value">
+        <span style="font-size:11px;color:var(--muted)">Fresh</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Any soreness or tightness post-session?</label>
+      <input class="form-input" type="text" id="pt-soreness" placeholder="e.g. Tight left hamstring, general fatigue in quads">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Time available for add-on session</label>
+      <select class="form-select" id="pt-time">
+        <option value="none">No time / too tired</option>
+        <option value="20">20 minutes</option>
+        <option value="30">30 minutes</option>
+        <option value="45">45 minutes</option>
+        <option value="60">60+ minutes</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Access to gym right now?</label>
+      <select class="form-select" id="pt-gym">
+        <option value="yes">Yes — gym available</option>
+        <option value="pitch">Pitch only</option>
+        <option value="neither">Neither — home only</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Anything else to flag</label>
+      <textarea class="form-textarea" id="pt-notes" placeholder="e.g. Coach mentioned we're doing a double tomorrow, felt sharp in the final third today..."></textarea>
+    </div>
+
+    <button class="btn btn-gold" onclick="submitPostTraining()">Get My Recommendation →</button>
+
+    <div id="post-ai-response" style="display:none;">
+      <div class="ai-box">
+        <div class="ai-box-header">Add-On Prescription</div>
+        <div class="ai-content" id="post-ai-text"></div>
+      </div>
+    </div>
+
+    <div style="height: 20px;"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SCHEDULE ═══════════════════════════ -->
+<div class="screen" id="screen-schedule">
+  <div class="status-spacer"></div>
+  <div class="topbar">
+    <div style="cursor:pointer; color:var(--muted); font-size:20px;" onclick="goTo('screen-home')">‹</div>
+    <div class="topbar-logo">Schedule</div>
+    <div style="width:24px;"></div>
+  </div>
+  <div class="scroll-content">
+
+    <div class="section-tag">June 1 – 14, 2025</div>
+    <div class="page-title">Individual<br><span>Training Block</span></div>
+
+    <div style="font-size:12px; color:var(--muted); margin-bottom:16px; line-height:1.6;">14 days. No excuses. Every session has a purpose. Tap any day to see the full prescription.</div>
+
+    <div id="schedule-container"></div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════ ACTIVATION ═══════════════════════════ -->
+<div class="screen" id="screen-activation">
+  <div class="status-spacer"></div>
+  <div class="topbar">
+    <div style="cursor:pointer; color:var(--muted); font-size:20px;" onclick="goTo('screen-home')">‹</div>
+    <div class="topbar-logo">Activation</div>
+    <div style="width:24px;"></div>
+  </div>
+  <div class="scroll-content">
+
+    <div class="section-tag">Pre-Training Protocol</div>
+    <div class="page-title">Activation<br><span>Protocol</span></div>
+
+    <div class="pill-tabs">
+      <button class="pill-tab active" onclick="switchActivation('standard', this)">Standard</button>
+      <button class="pill-tab" onclick="switchActivation('matchday', this)">Match Day</button>
+    </div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+      <div>
+        <div id="activation-progress-text" class="progress-text">0 of 20 completed</div>
+        <div class="progress-bar" style="width:160px;">
+          <div class="progress-fill" id="activation-progress-bar" style="width:0%"></div>
+        </div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="resetActivation()">Reset</button>
+    </div>
+
+    <div id="activation-list"></div>
+
+    <div style="height: 20px;"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ BOTTOM NAV ═══════════════════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="goTo('screen-home')" id="nav-home">
+    <div class="nav-icon">🏠</div>
+    Home
+  </button>
+  <button class="nav-item" onclick="goTo('screen-checkin')" id="nav-checkin">
+    <div class="nav-icon">📋</div>
+    Check-In
+  </button>
+  <button class="nav-item" onclick="goTo('screen-post')" id="nav-post">
+    <div class="nav-icon">⚡</div>
+    Add-On
+  </button>
+  <button class="nav-item" onclick="goTo('screen-schedule')" id="nav-schedule">
+    <div class="nav-icon">📅</div>
+    Schedule
+  </button>
+  <button class="nav-item" onclick="goTo('screen-activation')" id="nav-activation">
+    <div class="nav-icon">🔥</div>
+    Activate
+  </button>
+</nav>
+
+<script>
+// ── NAVIGATION ──────────────────────────────────────────────────────
+const screens = ['home','checkin','post','schedule','activation'];
+function goTo(screenId) {
+  screens.forEach(s => {
+    document.getElementById('screen-'+s).classList.remove('active');
+    document.getElementById('nav-'+s).classList.remove('active');
+  });
+  document.getElementById(screenId).classList.add('active');
+  const navId = screenId.replace('screen-','');
+  const navEl = document.getElementById('nav-'+navId);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── DATE & GREETING ─────────────────────────────────────────────────
+function initHome() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('home-date').textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}`;
+  const h = now.getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting-text').textContent = greet;
+
+  // Days to pre-season
+  const preseason = new Date('2025-06-15');
+  const diff = Math.ceil((preseason - now) / (1000*60*60*24));
+  document.getElementById('days-to-preseason').textContent = diff > 0 ? diff : '✓';
+
+  // Training day label
+  const start = new Date('2025-06-01');
+  const dayNum = Math.ceil((now - start) / (1000*60*60*24)) + 1;
+  if (dayNum >= 1 && dayNum <= 14) {
+    document.getElementById('training-day-label').textContent = `Individual Block · Day ${dayNum} of 14`;
+  } else if (diff > 0) {
+    document.getElementById('training-day-label').textContent = `${diff} days until individual block starts`;
+  } else {
+    document.getElementById('training-day-label').textContent = 'Pre-Season · Season 2026/27';
+  }
+}
+
+// ── 14-DAY SCHEDULE DATA ─────────────────────────────────────────────
+const schedule = [
+  {
+    day: 1, date: 'Sun 1 Jun', name: 'Baseline Tests + Finishing Session A',
+    theme: 'Test · Technical', load: 'medium',
+    sessions: [
+      { time: 'AM — 9:00', tags: ['power'], title: 'Baseline Tests',
+        desc: '30m sprint × 3 attempts (record best to 0.01s) · 5–0–5 agility × 3 each direction · Nordic curl max reps both legs separately · Body weight before food or water. These are your Day 1 benchmarks — everything gets measured against them.' },
+      { time: 'PM — Afternoon', tags: ['tech'], title: 'Finishing Session A — Technical Foundations',
+        desc: 'Block 1 (15 min): Close-range technique 8–10m, inside foot / laces / outside, 20 reps each surface. Quiet eye every rep — find a spot in the corner before striking.\nBlock 2 (15 min): Progressive distance — 14m×5, 16m×5, 18m×5, 20m×5. Track shots on target per distance.\nBlock 3 (15 min): Receive → turn → shoot. Wall or rebounder. One touch to set, shoot on second. 15 reps each direction.\nBlock 4 (15 min): Late-run finishing — sprint from 35m, receive rolled pass, first-time finish. 10 reps.\nCreatine: first 5g loading dose with breakfast.' }
+    ]
+  },
+  {
+    day: 2, date: 'Mon 2 Jun', name: 'GA2 Threshold + Sprint Repeats + Lower Body',
+    theme: 'Lactate · Explosive · Strength', load: 'high',
+    sessions: [
+      { time: 'AM — 9:00', tags: ['lact'], title: 'GA2 Threshold Calibration Run',
+        desc: 'Activation protocol first (20 min).\nWarm up 10 min REKOM easy → 3 × 8 min @ 4:20–4:25/km · 3 min REKOM jog between → Cool down 5 min.\nKey check: can you hold broken conversation? Legs heavy by rep 2? Report in morning check-in. Creatine 4×5g with meals.' },
+      { time: 'Mid-Morning (90 min after GA2)', tags: ['power'], title: 'Sprint Repeats',
+        desc: '8 × 15m from standing start. Full 2 min rest between every rep. CNS quality work — not cardio. Focus on first-step explosion and drive phase mechanics only.' },
+      { time: 'PM — 3 hours after sprints', tags: ['gym'], title: 'Lower Body Strength + Phase 1 Plyometrics',
+        desc: 'Hip thrusts 3×10 moderate · Bulgarian split squats 3×8 each leg · Nordic hamstring curls 3×6 (4-count eccentric, non-negotiable) · Single-leg RDL 3×10 each · Lateral band walks 3×15 each · Hip flexor isometric holds 3×30 sec each.\nPhase 1 Plyometrics: Pogos 3×12 · Squat jumps 3×6 soft landing · Lateral box step-down 3×8 each. Total: ~54 contacts.' }
+    ]
+  },
+  {
+    day: 3, date: 'Tue 3 Jun', name: 'REKOM Recovery + Set Piece Session A',
+    theme: 'Recovery · Set Pieces', load: 'low',
+    sessions: [
+      { time: 'AM', tags: ['rest'], title: 'REKOM Easy Run — 25 min @>6:16/km',
+        desc: 'Fully conversational. Active recovery, not training. If it drifts into GA1 — pull back. Foot/arch protocol before the run (10 min). Creatine 4×5g with meals (Day 3 loading).' },
+      { time: 'PM', tags: ['set'], title: 'Set Piece Session A — Free Kick Foundations + Corners',
+        desc: 'Block 1 (20 min): Free kicks, no wall, 18m. 5 reps each corner = 20 total. Pre-kick routine EVERY rep: place ball → step back → find exact spot → one breath → strike. Track on target/total.\nBlock 2 (20 min): Left foot corners — both sides. Left corner inswing to near post (10 reps). Right corner outswing to far post (10 reps).\nBlock 3 (20 min): Right foot corners. Right inswing (10 reps). Left outswing (10 reps). Track: does ball reach 6-yard box?' }
+    ]
+  },
+  {
+    day: 4, date: 'Wed 4 Jun', name: 'WSA Intervals + Weak Foot Finishing',
+    theme: 'Lactate · Technical', load: 'high',
+    sessions: [
+      { time: 'AM — 9:00', tags: ['lact'], title: 'WSA Lactate Clearance Intervals',
+        desc: 'Warm up 10 min REKOM → 6 × 35 sec @ <3:54/km · 90 sec active REKOM jog between EVERY rep — never stand still. The jog is the mechanism (MCT1/MCT4 upregulation). Cool down 10 min easy.\nKey check: breathing calms by 60-sec mark of each jog. If not by rep 4 → reduce WSA effort. Creatine maintenance 5g begins today.' },
+      { time: 'PM — min 3 hours after WSA', tags: ['tech'], title: 'Finishing Session B — Weak Foot Only',
+        desc: 'No dominant foot this entire session. Every touch is weak foot only.\nBlock 1 (15 min): Technical contact — 8m from wall, pass and receive weak foot. 4×3 min sets.\nBlock 2 (20 min): Close-range weak foot finishing — 10m, 30 reps. Hip rotation. Quiet eye. Track on target/total.\nBlock 3 (15 min): Cut inside → weak foot shot. Wide right → cut inside → finish across goal. 15 reps each side.\nBlock 4 (10 min): Weak foot volleys — toss waist height, volley from 10m. 10 reps. Uncomfortable. Do it anyway.' }
+    ]
+  },
+  {
+    day: 5, date: 'Thu 5 Jun', name: 'Upper Body + COD + Finishing Session C',
+    theme: 'Strength · Explosive · Technical', load: 'medium',
+    sessions: [
+      { time: 'AM — 10:00', tags: ['gym','power'], title: 'Upper Body + Core + COD Agility',
+        desc: 'Upper body: Pull-ups or lat pulldown 4×8 · DB bench press 3×10 · Cable rows 3×12 · Shoulder press 3×10 · Dead bugs 3×12 · Pallof press 3×12 each · Copenhagen planks 3×10 each · Rotational med ball throws 3×10.\nCOD Agility (after 30 min): Ladder lateral two-step 3 sets · Illinois agility pattern 6 reps · Cone shuttle 5m–10m–15m, 5 reps full recovery.\nPhase 1 Plyos Day 2: Broad jumps 2×4 · Line hops 2×15 sec · Forward skip for height 2×15m. ~40 contacts. Weekly total: ~94 ✓' },
+      { time: 'PM', tags: ['tech'], title: 'Finishing Session C — Dominant Foot Under Pressure',
+        desc: 'Block 1 (20 min): Receive under passive pressure from behind → turn → shoot in 2 touches. 20 reps. Pre-shot routine under pressure.\nBlock 2 (20 min): Dribble past 2 cones (defenders) → composure touch → finish. 15 reps from varied angles.\nBlock 3 (20 min): Free kick with 4-cone wall at 9m. Shoot from 18m over wall. 5 reps each corner. Track accuracy vs Day 3 (no wall).' }
+    ]
+  },
+  {
+    day: 6, date: 'Fri 6 Jun', name: 'GA1 Aerobic Run + Set Piece Session B',
+    theme: 'Lactate · Set Pieces', load: 'low',
+    sessions: [
+      { time: 'AM', tags: ['lact'], title: 'GA1 Aerobic Run — 45 min @5:22–6:15/km',
+        desc: 'Easy and conversational throughout. Aerobic base work — supports GA2/WSA adaptation. Do not drift into GA2 because you feel good. Easy days must be genuinely easy.' },
+      { time: 'PM', tags: ['set'], title: 'Set Piece Session B — Free Kicks with Wall + Corners',
+        desc: 'Block 1 (25 min): 4-cone wall at 9m. Shoot from 18–22m. 5 reps each corner. Pre-kick routine. Track accuracy vs Day 3 (no wall).\nBlock 2 (20 min): Left foot free kicks from 18m, no wall. Accuracy only. 20 reps. Track on target/total separately.\nBlock 3 (15 min): Short corner combinations — short to rebounder, receive back, cross or shoot. 8 reps each combo.' }
+    ]
+  },
+  {
+    day: 7, date: 'Sat 7 Jun', name: 'Full Rest + Mental Work',
+    theme: 'Recovery · Mental', load: 'rest',
+    sessions: [
+      { time: 'All day', tags: ['rest'], title: 'Mandatory Rest Day',
+        desc: 'No physical training. Week 2 is harder — arrive fresh.\nSauna: Finnish ~100°C, 15–20 min.\nVideo review (20 min): Trent Alexander-Arnold + Beckham free kick technique. Study: run-up angle, plant foot, contact point, follow-through. Take 2–3 notes.\nVisualization (10 min): Free kick curling top corner. Feel it. Then see yourself scoring late in a match — composed, decisive.\nFoot/arch evening protocol (10 min). Sleep early.' }
+    ]
+  },
+  {
+    day: 8, date: 'Sun 8 Jun', name: 'Resisted Sprints + Heavy Lower Body + Finishing D',
+    theme: 'Explosive · Strength · Technical', load: 'high',
+    sessions: [
+      { time: 'AM — 9:00', tags: ['power'], title: 'Resisted Sprint Work',
+        desc: 'Activation (20 min) → Resisted sprints with band or sled (10–15% bodyweight): 6 × 20m. Full 3 min recovery between. Lateral shuffle reaction: 8 × 10m each direction.' },
+      { time: 'Mid-Morning (90 min after sprints)', tags: ['gym'], title: 'Heavy Lower Body + Phase 2 Plyometrics Intro',
+        desc: 'Progressive overload vs Week 1.\nHip thrusts 4×8 heavy · Bulgarian split squats 4×6 heavy each leg · Nordic curls 4×6 (3-count eccentric) · Box jumps 4×5 explosive soft landing · Lateral band walks 3×20 · Single-leg press 3×10.\nPhase 2 Plyos: Hurdle hops bilateral 3×5 · Single-leg forward hops 3×4 each leg (equal volume both legs) · Lateral bounds 3×5 each direction. ~60 contacts.' },
+      { time: 'PM — 3 hours after gym', tags: ['tech'], title: 'Finishing Session D — Combination Play (Fatigued)',
+        desc: 'Legs are tired from this morning. That is intentional — trains composure in the 80th minute.\nBlock 1 (20 min): Receive → turn → shoot with 3-second time pressure. 20 reps each direction.\nBlock 2 (20 min): Late runs in behind, arrive at pace, first-time finish. Both feet. 20 reps.\nBlock 3 (20 min): Give-and-go → run in behind → receive → finish first time. 12 reps each foot.' }
+    ]
+  },
+  {
+    day: 9, date: 'Mon 9 Jun', name: 'WSA + GA2 Double Lactate + Set Piece C',
+    theme: 'Lactate × 2 · Set Pieces', load: 'high',
+    sessions: [
+      { time: 'AM — 9:00', tags: ['lact'], title: '⚡ WSA Lactate Clearance — MOST IMPORTANT FITNESS DAY',
+        desc: 'Warm up 10 min → 8 × 35 sec @ <3:54/km · 90 sec active REKOM jog between EVERY rep — mandatory.\nActive recovery is the mechanism. Do not stand still or walk. Monitor breathing at 60-sec mark — should calm meaningfully. Cool down 10 min.' },
+      { time: 'Early Afternoon (min 3 hours after WSA)', tags: ['lact'], title: 'GA2 Threshold Run',
+        desc: '3 × 10 min @ 3:54–4:15/km · 2.5 min REKOM jog between. If Day 2 felt comfortable → target 4:08/km. Warm up 8 min. Cool down 8 min.\nThis double lactate day is the most powerful driver of your IANS improvement. This is what fixes the 7.46 mmol/L recovery lactate.' },
+      { time: 'PM (min 2 hours after GA2)', tags: ['set'], title: 'Set Piece Session C — Extended Free Kicks',
+        desc: 'Technical only — zero additional physical demand.\nBlock 1 (20 min): Free kicks 22–27m with wall + simulated keeper. Target: 50% on target at 25m. Both sides. Both feet.\nBlock 2 (15 min): All four corner combinations. Right/right inswing · Right/left outswing · Left/left inswing · Left/right outswing. 10 reps each = 40 deliveries.\nBlock 3 (10 min): Penalty practice — same routine every pen. 10 reps each foot.' }
+    ]
+  },
+  {
+    day: 10, date: 'Tue 10 Jun', name: 'REKOM Recovery + Finishing Session E',
+    theme: 'Recovery · Technical', load: 'low',
+    sessions: [
+      { time: 'AM', tags: ['rest','gym'], title: 'REKOM Run + Upper Body',
+        desc: 'REKOM 25 min @>6:16/km — active recovery after yesterday\'s double lactate. Upper body after 60 min rest: Pull-ups 4×8 · Cable rows 3×12 · Shoulder press 3×10 · Copenhagen planks 3×12 each · Rotational med ball throws 3×12.' },
+      { time: 'PM', tags: ['tech'], title: 'Finishing Session E — Full Combination (75 min, Biggest Technical Day)',
+        desc: 'Block 1 (25 min): Free kicks with wall + simulated keeper. 18–28m. Both sides. Both feet. Compare accuracy to Day 3 and Day 6.\nBlock 2 (25 min): Weak foot only — all angles, heights, distances. Volleys included. Cut-inside-finish. Every rep with pre-shot routine.\nBlock 3 (25 min): 2v1 and counter-attack scenarios. 2 cones as defenders. Read which side they cover → take the opposite. Defender cuts pass lane → shoot. Sets for shot → pass.' }
+    ]
+  },
+  {
+    day: 11, date: 'Wed 11 Jun', name: 'GA2 Extended + Finishing F (Fatigue State)',
+    theme: 'Lactate · Technical', load: 'high',
+    sessions: [
+      { time: 'AM — 10:00', tags: ['lact'], title: 'GA2 Extended Threshold Run — Peak Volume',
+        desc: 'Warm up 10 min → 4 × 10 min @ 3:54–4:15/km · 2.5 min REKOM jog between → Cool down 8 min.\n40 total minutes threshold stimulus. Peak GA2 volume for the block. If Day 2 felt manageable → target 4:08/km. Report in check-in.' },
+      { time: 'PM — 3 hours after GA2', tags: ['tech'], title: 'Finishing Session F — Fatigue-State Finishing',
+        desc: 'Legs are tired. That is the point — trains the 80th minute scenario.\nBlock 1 (20 min): 6×20m sprints → immediately receive pass → shoot. Repeat 8 times. Pre-shot routine is the only thing that creates calm when exhausted.\nBlock 2 (20 min): Full combination play — late runs, first-time finishes, both feet. 20 reps.\nBlock 3 (20 min): Free kicks 22–25m fatigued. Same pre-kick routine. Composure is a skill, not a feeling.' }
+    ]
+  },
+  {
+    day: 12, date: 'Thu 12 Jun', name: 'Active Rest + Set Piece Session D',
+    theme: 'Recovery · Set Pieces', load: 'low',
+    sessions: [
+      { time: 'AM', tags: ['rest'], title: 'Complete Rest + Visualization',
+        desc: 'Foot/arch protocol (10 min) only. Visualization (10 min): Second half of a match. Tired. Free kick awarded 23m out. Same routine. Ball curls into top corner. You have been here before in training. You own this.' },
+      { time: 'PM', tags: ['set'], title: 'Set Piece Session D — Full Block (75 min)',
+        desc: 'Block 1 (25 min): Free kicks 22–28m with wall + keeper. Target: 50%+ on target at 25m dominant foot, 40%+ at 20m weak foot.\nBlock 2 (30 min): All four corner combinations — 10 reps each = 40 deliveries. Focus: flight consistency.\nBlock 3 (20 min): Penalties — 15 reps each foot. Same approach, same spot, same composure. Track conversion vs Day 9.' }
+    ]
+  },
+  {
+    day: 13, date: 'Fri 13 Jun', name: 'Sprint Retest + WSA Final + Finishing G',
+    theme: 'Speed Test · Lactate · Technical', load: 'high',
+    sessions: [
+      { time: 'AM — 9:00', tags: ['power'], title: '📊 30m Sprint Re-Test',
+        desc: '3 attempts from standing. Record best. Compare to Day 1 baseline. After 12 days of sprints, resisted sprints, plyometrics, and hip/glute loading — you should see clear improvement. This data goes in the check-in.' },
+      { time: 'Mid-Morning (90 min after sprint test)', tags: ['lact'], title: 'Final WSA Session',
+        desc: 'Warm up 8 min → 6 × 45 sec @ <3:54/km · 90 sec active REKOM jog between → Cool down 8 min.\nLonger efforts than Week 1 (45 sec vs 35 sec). Final lactate stimulus before pre-season. Breathe through it.' },
+      { time: 'PM — 3 hours after WSA', tags: ['tech'], title: 'Finishing Session G — Best of the Block',
+        desc: 'No new drills. Only your best work from 13 days. The drill where you scored most. The free kick distance where you felt best. The weak foot pattern that felt most natural.\nTrack final accuracy — free kicks on target/total, finishing on target/total. These become Season Week 1 baselines.' }
+    ]
+  },
+  {
+    day: 14, date: 'Sat 14 Jun', name: 'Technical Send-Off',
+    theme: 'Technical · Taper', load: 'taper',
+    sessions: [
+      { time: 'AM', tags: ['power'], title: 'CNS Primer Only — 20 min',
+        desc: '2 × 6 × 15m sprint repeats. Full rest between. Keeps CNS sharp without fatigue. Not a sprint session — a primer.' },
+      { time: 'PM', tags: ['tech'], title: 'Final Technical Session — Confidence',
+        desc: 'Free kicks from your most confident distance. The finishing drill that produced the best results. Weak foot cut-inside-finish. Penalty × 10 with full routine.\nOne purpose: arrive at pre-season with the ball feeling automatic.\nTonight: Sauna (15 min). Affirmations. Visualization: walking into pre-season tomorrow, technically ahead of everyone. Because you are. Sleep early.' }
+    ]
+  }
+];
+
+const loadColors = { high:'#ef4444', medium:'var(--gold)', low:'var(--green)', rest:'var(--blue)', taper:'var(--blue)' };
+const loadLabels = { high:'HIGH', medium:'MED', low:'LOW', rest:'REST', taper:'TAPER' };
+
+function buildSchedule() {
+  const container = document.getElementById('schedule-container');
+  const today = new Date();
+  const startDate = new Date('2025-06-01');
+
+  schedule.forEach(day => {
+    const dayDate = new Date(startDate);
+    dayDate.setDate(startDate.getDate() + day.day - 1);
+    const isToday = today.toDateString() === dayDate.toDateString();
+
+    const card = document.createElement('div');
+    card.className = `day-card ${isToday ? 'today' : ''}`;
+
+    const loadColor = loadColors[day.load] || 'var(--muted)';
+    const loadLabel = loadLabels[day.load] || day.load.toUpperCase();
+
+    const sessionHtml = day.sessions.map(s => `
+      <div class="session-block">
+        <div class="session-time">${s.time}</div>
+        ${s.tags.map(t => `<span class="tag tag-${t}">${t}</span>`).join('')}
+        <div class="session-title">${s.title}</div>
+        <div class="session-desc">${s.desc.replace(/\n/g, '<br>')}</div>
+      </div>
+    `).join('<hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">');
+
+    card.innerHTML = `
+      <div class="day-header" onclick="toggleDay(this)">
+        <div class="day-header-left">
+          ${isToday ? '<span class="badge badge-today" style="margin-right:8px;">TODAY</span>' : ''}
+          <div class="day-num">${day.day}</div>
+          <div class="day-info">
+            <div class="day-name-text">${day.date}</div>
+            <div class="day-theme">${day.theme}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-family:var(--mono);font-size:9px;color:${loadColor};letter-spacing:0.1em;">${loadLabel}</span>
+          <div class="day-expand">▾</div>
+        </div>
+      </div>
+      <div class="day-body-content ${isToday ? 'open' : ''}">${sessionHtml}</div>
+    `;
+    container.appendChild(card);
+    if (isToday) {
+      const expand = card.querySelector('.day-expand');
+      if (expand) expand.classList.add('open');
+    }
+  });
+}
+
+function toggleDay(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.day-expand');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+// ── ACTIVATION PROTOCOL ─────────────────────────────────────────────
+const activationExercises = {
+  standard: [
+    { phase: 'Phase 1 — Bike Warm-Up', name: 'Stationary Bike', detail: '8–10 min · Easy pace, build HR gradually · Purpose: increase blood flow, joint temperature' },
+    { phase: 'Phase 2 — Hip Mobility + CARs', name: 'Hip Circles (CARs)', detail: '10 each direction · Full range, controlled · Both legs' },
+    { phase: '', name: '90/90 Hip Stretch', detail: '30 sec each side · Keep torso upright' },
+    { phase: '', name: 'World's Greatest Stretch', detail: '5 reps each side · Thoracic rotation emphasis' },
+    { phase: 'Phase 3 — Glute + Hamstring Activation', name: 'Glute Bridges', detail: '2 × 12 · Hold 2 sec at top · Drive hips fully' },
+    { phase: '', name: 'Single-Leg Glute Bridge', detail: '2 × 8 each leg · Equal activation both sides (RF protection)' },
+    { phase: '', name: 'Nordic Curl Eccentric', detail: '2 × 5 · 4-count slow eccentric · Non-negotiable every session' },
+    { phase: '', name: 'Leg Curl / RDL Bodyweight', detail: '2 × 10 · Controlled hip hinge, feel the hamstring load' },
+    { phase: 'Phase 4 — Adductor + Hip Flexor', name: 'Side-Lying Leg Raises', detail: '2 × 12 each · Slow and controlled' },
+    { phase: '', name: 'Copenhagen Side Plank (isometric)', detail: '2 × 20 sec each · Adductor protection' },
+    { phase: '', name: 'Hip Flexor Lunge Stretch', detail: '30 sec each side · Posterior tilt pelvis' },
+    { phase: 'Phase 5 — Core Anti-Rotation', name: 'Dead Bugs', detail: '2 × 10 reps · Opposite arm + leg · Keep lower back flat' },
+    { phase: '', name: 'Pallof Press (band or cable)', detail: '2 × 10 each side · Anti-rotation core stability' },
+    { phase: 'Phase 6 — Plyometric Potentiation', name: 'Ankle Pogo Hops', detail: '2 × 15 · Minimal knee bend, stiff ankle, fast ground contact' },
+    { phase: '', name: 'Lateral Bounds', detail: '2 × 6 each direction · Stick the landing 1 sec' },
+    { phase: '', name: 'Explosive Squat Jump', detail: '2 × 5 · Max effort, soft landing, full recovery between' },
+    { phase: 'Foot / Arch Protocol (Daily)', name: 'Toe Spread + Short Foot', detail: '3 × 10 reps each foot · Spread toes, then doming the arch without curling toes' },
+    { phase: '', name: 'Calf Raises on Step', detail: '2 × 15 slow · Full range, feel the arch load' },
+    { phase: '', name: 'Towel Scrunches', detail: '1 min each foot · Towel on floor, scrunch with toes' },
+    { phase: '', name: 'Single-Leg Balance', detail: '30 sec each · Eyes closed progression when easy' }
+  ],
+  matchday: [
+    { phase: 'Phase 1 — Bike', name: 'Stationary Bike', detail: '6 min · Build HR gently. Today is about priming, not tiring.' },
+    { phase: 'Phase 2 — Hip + Mobility', name: 'Hip CARs', detail: '8 each direction both legs · Full range, controlled' },
+    { phase: '', name: 'World\'s Greatest Stretch', detail: '3 reps each side · Light, fluid' },
+    { phase: 'Phase 3 — Activation', name: 'Glute Bridges', detail: '1 × 10 · Activation only, not fatigue' },
+    { phase: '', name: 'Nordic Curl Eccentric — LIGHT', detail: '1 × 4 · 3-count eccentric only. Activate, do not fatigue.' },
+    { phase: 'Phase 4 — Core', name: 'Dead Bugs', detail: '1 × 8 · Core switch-on only' },
+    { phase: 'Phase 5 — CNS Primer', name: 'Ankle Pogo Hops', detail: '2 × 10 · Fast, reactive, get the CNS firing' },
+    { phase: '', name: 'Explosive Squat Jump', detail: '3 × 3 · Max effort, full rest between. You are priming not training.' },
+    { phase: '', name: '3 × 15m Sprint Buildups', detail: 'Build from 60% to 90% effort. Last one is sharp. Legs ready.' }
+  ]
+};
+
+let currentActivation = 'standard';
+let checkedItems = {};
+
+function buildActivation(type) {
+  const list = document.getElementById('activation-list');
+  list.innerHTML = '';
+  const exercises = activationExercises[type];
+  let currentPhase = '';
+  let total = exercises.length;
+
+  exercises.forEach((ex, i) => {
+    if (ex.phase && ex.phase !== currentPhase) {
+      currentPhase = ex.phase;
+      const phaseEl = document.createElement('div');
+      phaseEl.className = 'exercise-phase';
+      phaseEl.textContent = ex.phase;
+      list.appendChild(phaseEl);
+    }
+
+    const item = document.createElement('div');
+    item.className = 'exercise-item';
+    const key = `${type}_${i}`;
+    const isChecked = checkedItems[key] || false;
+
+    item.innerHTML = `
+      <div class="check-circle ${isChecked ? 'checked' : ''}" onclick="toggleCheck('${key}', this, ${total})"></div>
+      <div class="exercise-info">
+        <div class="exercise-name">${ex.name}</div>
+        <div class="exercise-detail">${ex.detail}</div>
+      </div>
+    `;
+    list.appendChild(item);
+  });
+  updateProgress(type);
+}
+
+function toggleCheck(key, el, total) {
+  checkedItems[key] = !checkedItems[key];
+  el.classList.toggle('checked', checkedItems[key]);
+  updateProgress(currentActivation);
+}
+
+function updateProgress(type) {
+  const exercises = activationExercises[type];
+  const total = exercises.length;
+  let done = 0;
+  exercises.forEach((_, i) => { if (checkedItems[`${type}_${i}`]) done++; });
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('activation-progress-bar').style.width = pct + '%';
+  document.getElementById('activation-progress-bar').style.background = pct === 100 ? 'var(--gold)' : 'var(--green)';
+  document.getElementById('activation-progress-text').textContent = `${done} of ${total} completed${pct===100?' — Ready to train! ✓':''}`;
+}
+
+function switchActivation(type, btn) {
+  currentActivation = type;
+  document.querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildActivation(type);
+}
+
+function resetActivation() {
+  const exercises = activationExercises[currentActivation];
+  exercises.forEach((_, i) => { checkedItems[`${currentActivation}_${i}`] = false; });
+  buildActivation(currentActivation);
+}
+
+// ── CLAUDE API CALLS ─────────────────────────────────────────────────
+async function callClaude(prompt) {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 1000,
+      system: `You are the personal performance coach for Joe-Joe Richardson, a 24-year-old professional footballer playing #10 (attacking midfielder) in Germany. Season goal: 20 goals + 20 assists in 2026/27. Physical profile: 183cm, ~75.5kg target 78kg. Injury history: Grade 2b/c right rectus femoris — hamstring and quad vigilance is critical. Current training block: June 1–14 individual pre-season camp. Pre-season starts June 15. Season starts July 24.
+
+Key context:
+- Lactate test: IANS 13.8 km/h, recovery lactate 7.46 mmol/L at 6 min (poor clearance — primary fitness target)
+- Supplements: creatine 5g, omega-3, magnesium glycinate pre-sleep, whey isolate, vitamin D3+K2, collagen pre-training
+- Target weight gain: +2–4kg lean mass over summer
+- Priority sessions: finishing curriculum + set pieces (2x/week each), WSA intervals + GA2 threshold for lactate improvement
+- Nordic hamstring curls every strength session — non-negotiable injury prevention
+- Respond in a direct, concise coaching style. Lead with the key assessment, then specific actions. Use bold for key numbers or actions. Keep responses under 300 words.`,
+      messages: [{ role: "user", content: prompt }]
+    })
+  });
+  const data = await response.json();
+  return data.content[0].text;
+}
+
+async function submitMorningCheckin() {
+  const weight = document.getElementById('ci-weight').value;
+  const sleepHrs = document.getElementById('ci-sleep-hours').value;
+  const sleepQ = document.getElementById('ci-sleep-q').value;
+  const readiness = document.getElementById('ci-readiness').value;
+  const soreness = document.getElementById('ci-soreness').value;
+  const session = document.getElementById('ci-session').value;
+  const nutrition = document.getElementById('ci-nutrition').value;
+  const notes = document.getElementById('ci-notes').value;
+  const water = document.getElementById('ci-water').value;
+
+  const responseDiv = document.getElementById('morning-ai-response');
+  const textDiv = document.getElementById('morning-ai-text');
+  responseDiv.style.display = 'block';
+  textDiv.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+
+  const prompt = `Morning check-in data:
+- Weight: ${weight || 'not logged'}kg (target: 78kg, starting ~75.5kg)
+- Sleep: ${sleepHrs || '?'} hours, quality ${sleepQ}/10
+- Overall readiness: ${readiness}/10
+- Soreness: ${soreness || 'none reported'}
+- Today's planned session: ${session || 'not specified'}
+- Yesterday's nutrition: ${nutrition || 'not logged'}
+- Water intake yesterday: ${water || '?'}L (target: 3L training days)
+- Other notes: ${notes || 'none'}
+
+Provide: (1) Brief assessment of readiness and any flags, (2) Key nutrition/hydration focus for today based on training demand, (3) Any injury or recovery flags to watch, (4) One motivational cue tied to the 20/20 goal.`;
+
+  try {
+    const response = await callClaude(prompt);
+    textDiv.innerHTML = response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  } catch(e) {
+    textDiv.innerHTML = '<span style="color:var(--red)">Connection error. Check your internet and try again.</span>';
+  }
+}
+
+async function submitPostTraining() {
+  const matchday = document.getElementById('pt-matchday').value;
+  const sessionType = document.getElementById('pt-session-type').value;
+  const duration = document.getElementById('pt-duration').value;
+  const legs = document.getElementById('pt-legs').value;
+  const soreness = document.getElementById('pt-soreness').value;
+  const timeAvail = document.getElementById('pt-time').value;
+  const gym = document.getElementById('pt-gym').value;
+  const notes = document.getElementById('pt-notes').value;
+
+  const responseDiv = document.getElementById('post-ai-response');
+  const textDiv = document.getElementById('post-ai-text');
+  responseDiv.style.display = 'block';
+  textDiv.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+
+  const prompt = `Post-training check-in:
+- Match week position: ${matchday || 'not specified'}
+- Session type completed: ${sessionType || 'not specified'}
+- Duration: ${duration || '?'} minutes
+- Legs feeling now: ${legs}/10 (1=dead, 10=fresh)
+- Post-session soreness: ${soreness || 'none'}
+- Time available for add-on: ${timeAvail} minutes
+- Gym access: ${gym}
+- Additional notes: ${notes || 'none'}
+
+Based on the match week position, session just completed, physical state, and available time/equipment — prescribe exactly what Joe-Joe should do NOW as an add-on session. 
+
+Consider: if high CNS fatigue (legs <4, session was high intensity) → recovery or technical only. If match is in 1–2 days → no high intensity. If 3+ days to match and legs feel ok → lactate or strength work may be appropriate. Always protect the hamstrings.
+
+Give: (1) Clear recommendation: do X or rest/recover (be direct), (2) If prescribing a session: exact exercises/sets/reps or running protocol, (3) Nutrition priority for the next 2 hours, (4) Sleep/recovery note for tonight.`;
+
+  try {
+    const response = await callClaude(prompt);
+    textDiv.innerHTML = response.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  } catch(e) {
+    textDiv.innerHTML = '<span style="color:var(--red)">Connection error. Check your internet and try again.</span>';
+  }
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────
+initHome();
+buildSchedule();
+buildActivation('standard');
+</script>
+</body>
+</html>
