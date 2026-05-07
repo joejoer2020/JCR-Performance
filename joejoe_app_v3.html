@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="JJ #10">
+<meta name="theme-color" content="#0a0a0a">
+<title>JJ #10 — Performance App</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;900&family=Barlow:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0a; --surface:#141414; --surface2:#1c1c1c; --surface3:#222;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.12);
+  --gold:#d4a843; --gold-dim:rgba(212,168,67,0.12); --gold-border:rgba(212,168,67,0.3);
+  --green:#22c55e; --green-dim:rgba(34,197,94,0.1);
+  --red:#ef4444; --red-dim:rgba(239,68,68,0.1);
+  --blue:#60a5fa; --blue-dim:rgba(96,165,250,0.1);
+  --purple:#a78bfa; --purple-dim:rgba(167,139,250,0.12);
+  --text:#f0ede8; --muted:rgba(240,237,232,0.45); --muted2:rgba(240,237,232,0.25);
+  --mono:'DM Mono',monospace;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;line-height:1.5;overflow-x:hidden}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;min-height:100dvh;min-height:100vh}
+.screen.active{display:flex}
+.status-bar{height:calc(var(--safe-top) + 10px);flex-shrink:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 20px 12px;flex-shrink:0}
+.topbar-logo{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:20px;color:var(--gold);letter-spacing:.05em}
+.topbar-right{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.1em}
+.scroll{flex:1;overflow-y:auto;padding:0 20px;padding-bottom:calc(var(--safe-bottom) + 88px);-webkit-overflow-scrolling:touch}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;padding-bottom:var(--safe-bottom);z-index:200}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 2px 7px;gap:3px;cursor:pointer;border:none;background:none;color:var(--muted);font-family:var(--mono);font-size:7.5px;letter-spacing:.08em;text-transform:uppercase;transition:color .2s}
+.bni.active{color:var(--gold)}
+.bni-icon{font-size:19px;line-height:1}
+
+/* TYPOGRAPHY */
+.stag{font-family:var(--mono);font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.ptitle{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:30px;line-height:1;letter-spacing:-.01em;margin-bottom:18px}
+.ptitle span{color:var(--gold)}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+.card-gold{border-color:var(--gold-border)}
+.card-green{border-color:rgba(34,197,94,.25)}
+.card-red{border-color:rgba(239,68,68,.25)}
+.card-blue{border-color:rgba(96,165,250,.25)}
+
+/* FORMS */
+.fg{margin-bottom:14px}
+.flbl{font-family:var(--mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);display:block;margin-bottom:6px}
+.finput,.fselect,.ftextarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;padding:10px 12px;outline:none;appearance:none;-webkit-appearance:none}
+.finput:focus,.fselect:focus,.ftextarea:focus{border-color:var(--gold-border)}
+.ftextarea{resize:none;min-height:65px}
+.fselect{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23d4a843' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.slider-row{display:flex;align-items:center;gap:10px}
+.slider{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:var(--surface2);outline:none}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);cursor:pointer}
+.slval{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px;color:var(--gold);min-width:22px;text-align:center}
+
+/* BUTTONS */
+.btn{width:100%;padding:14px;border-radius:10px;border:none;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:opacity .2s,transform .1s}
+.btn:active{transform:scale(.98);opacity:.9}
+.btn-gold{background:var(--gold);color:#000}
+.btn-outline{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.btn-sm{padding:8px 14px;font-size:11px;width:auto;border-radius:8px}
+.btn-surface{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+
+/* AI BOX */
+.aibox{background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:12px;padding:16px;margin-top:14px}
+.aibox-hdr{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.aibox-hdr::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.aicontent{font-size:13px;color:var(--text);line-height:1.75}
+.aicontent strong{color:var(--gold)}
+.aicontent .session-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:12px;margin:8px 0}
+.aicontent .ex-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border);gap:8px}
+.aicontent .ex-row:last-child{border-bottom:none}
+.aicontent .ex-name{font-size:12px;font-weight:600;color:var(--text)}
+.aicontent .ex-detail{font-size:11px;color:var(--muted);margin-top:1px}
+.aicontent .ex-sets{font-family:var(--mono);font-size:11px;color:var(--gold);white-space:nowrap}
+
+/* LOADING */
+.ldots{display:inline-flex;gap:4px;padding:4px 0}
+.ldots span{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:bounce 1.2s infinite}
+.ldots span:nth-child(2){animation-delay:.2s}
+.ldots span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* BADGE */
+.badge{font-family:var(--mono);font-size:8px;letter-spacing:.1em;padding:3px 8px;border-radius:4px;text-transform:uppercase;display:inline-block}
+.badge-gold{background:var(--gold-dim);color:var(--gold);border:1px solid var(--gold-border)}
+.badge-green{background:var(--green-dim);color:var(--green)}
+.badge-red{background:var(--red-dim);color:var(--red)}
+.badge-today{background:var(--gold);color:#000;font-weight:700}
+.badge-blue{background:var(--blue-dim);color:var(--blue)}
+
+/* TAGS */
+.tag{display:inline-block;font-family:var(--mono);font-size:8px;letter-spacing:.1em;padding:2px 7px;border-radius:3px;text-transform:uppercase;margin-right:4px;margin-bottom:5px}
+.tag-tech{background:var(--purple-dim);color:var(--purple)}
+.tag-lact{background:var(--gold-dim);color:var(--gold)}
+.tag-power{background:var(--red-dim);color:var(--red)}
+.tag-gym{background:rgba(251,146,60,.12);color:#fb923c}
+.tag-rest{background:var(--green-dim);color:var(--green)}
+.tag-set{background:var(--blue-dim);color:var(--blue)}
+
+/* ══════════════ HOME SCREEN ══════════════ */
+.home-hero{background:linear-gradient(135deg,var(--surface) 0%,var(--bg) 100%);border:1px solid var(--border);border-radius:16px;padding:18px 20px;margin-bottom:14px;position:relative;overflow:hidden}
+.home-hero::after{content:'10';position:absolute;right:-8px;top:-18px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:110px;color:rgba(212,168,67,.05);line-height:1;pointer-events:none}
+.hgreet{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:3px}
+.hname{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:26px;line-height:1;margin-bottom:10px}
+.hday{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+
+/* MATCH COUNTDOWN */
+.match-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--gold-border);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.match-left .mlabel{font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.match-left .mdays{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:36px;color:var(--gold);line-height:1}
+.match-left .munit{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.match-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.match-date-display{font-size:12px;color:var(--muted);text-align:right}
+.match-date-input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Barlow',sans-serif;font-size:12px;padding:6px 10px;outline:none;-webkit-appearance:none;appearance:none;width:140px;text-align:center}
+.match-date-input:focus{border-color:var(--gold-border)}
+
+/* GOAL COUNTERS */
+.goal-section{margin-bottom:14px}
+.goal-section-title{font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.goal-box{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 12px;text-align:center;position:relative;overflow:hidden}
+.goal-box.has-progress{border-color:var(--gold-border)}
+.goal-type{font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.goal-counter-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px}
+.goal-btn{width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:transform .15s,opacity .2s;flex-shrink:0}
+.goal-btn:active{transform:scale(.88)}
+.goal-btn-plus{background:var(--gold);color:#000}
+.goal-btn-minus{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+/* Score display: current / target both large */
+.goal-score-display{display:flex;align-items:baseline;justify-content:center;gap:3px;line-height:1}
+.goal-num{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:58px;color:var(--gold);line-height:1;transition:transform .2s}
+.goal-num.pop{animation:gPop .3s ease}
+@keyframes gPop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+.goal-slash{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:36px;color:rgba(212,168,67,0.35);line-height:1}
+.goal-target-num{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:36px;color:rgba(212,168,67,0.35);line-height:1}
+.goal-remaining{font-family:var(--mono);font-size:8px;color:var(--green);letter-spacing:.05em;margin-top:5px}
+.goal-progress{background:var(--surface2);border-radius:3px;height:4px;margin-top:10px;overflow:hidden}
+.goal-progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:3px;transition:width .4s ease}
+
+/* CELEBRATION OVERLAY */
+.celebration{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:999;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+.celebration.show{display:flex}
+.cel-emoji{font-size:80px;margin-bottom:20px;animation:celBounce 1s ease infinite}
+@keyframes celBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.cel-title{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:52px;color:var(--gold);margin-bottom:10px;line-height:1}
+.cel-sub{font-size:16px;color:var(--muted);margin-bottom:30px;line-height:1.6}
+.cel-close{background:var(--gold);color:#000;border:none;padding:14px 32px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;cursor:pointer}
+
+/* QUICK ACTIONS */
+.qa{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .2s}
+.qa:active{border-color:var(--gold)}
+.qa-icon{font-size:22px;flex-shrink:0}
+.qa-label{font-weight:600;font-size:13px}
+.qa-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.qa-arrow{margin-left:auto;color:var(--muted);font-size:18px}
+
+/* ══════════════ SCHEDULE ══════════════ */
+.schedule-mode-banner{background:var(--blue-dim);border:1px solid rgba(96,165,250,.25);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:var(--muted);line-height:1.6}
+.schedule-mode-banner strong{color:var(--blue)}
+.upload-zone{border:2px dashed var(--border2);border-radius:12px;padding:28px 20px;text-align:center;cursor:pointer;margin-bottom:14px;transition:border-color .2s}
+.upload-zone:active{border-color:var(--gold)}
+.upload-zone-icon{font-size:32px;margin-bottom:8px}
+.upload-zone-text{font-size:13px;color:var(--muted);line-height:1.6}
+.upload-zone-text strong{color:var(--text)}
+.week-plan-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.week-plan-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:18px}
+.week-day-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.week-day-card.today{border-color:var(--gold-border)}
+.wdc-header{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:var(--surface2);cursor:pointer}
+.wdc-left{display:flex;align-items:center;gap:10px}
+.wdc-day{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:17px;color:var(--text);min-width:32px}
+.wdc-info{}
+.wdc-name{font-size:12px;font-weight:600;color:var(--text)}
+.wdc-md{font-family:var(--mono);font-size:9px;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;margin-top:1px}
+.wdc-body{padding:13px 14px;border-top:1px solid var(--border);display:none}
+.wdc-body.open{display:block}
+.wdc-expand{color:var(--muted);font-size:14px;transition:transform .2s}
+.wdc-expand.open{transform:rotate(180deg)}
+.session-block{margin-bottom:12px}
+.session-block:last-child{margin-bottom:0}
+.sb-time{font-family:var(--mono);font-size:8px;color:var(--gold);letter-spacing:.15em;text-transform:uppercase;margin-bottom:3px}
+.sb-title{font-weight:600;font-size:12px;margin-bottom:3px}
+.sb-desc{font-size:11px;color:var(--muted);line-height:1.6}
+.addon-card{background:var(--gold-dim);border:1px solid var(--gold-border);border-radius:8px;padding:10px 12px;margin-top:8px}
+.addon-label{font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+.addon-content{font-size:11px;color:var(--text);line-height:1.6}
+
+/* INDIVIDUAL BLOCK DAYS */
+.iday-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.iday-card.today{border-color:var(--gold-border)}
+.iday-header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--surface2);cursor:pointer}
+.iday-num{font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:22px;color:var(--gold);min-width:30px}
+.iday-info .iday-date{font-size:12px;font-weight:600}
+.iday-info .iday-theme{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:1px}
+.iday-body{padding:13px 14px;border-top:1px solid var(--border);display:none}
+.iday-body.open{display:block}
+
+/* ACTIVATION */
+.pill-tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.pill-tabs::-webkit-scrollbar{display:none}
+.pill-tab{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap;transition:all .2s}
+.pill-tab.active{background:var(--gold);color:#000;border-color:var(--gold);font-weight:600}
+.prog-bar{background:var(--surface2);border-radius:3px;height:5px;overflow:hidden;margin-top:6px;width:160px}
+.prog-fill{height:100%;background:var(--green);border-radius:3px;transition:width .3s ease}
+.prog-text{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:3px}
+.ex-phase{font-family:var(--mono);font-size:8px;color:var(--gold);letter-spacing:.15em;text-transform:uppercase;margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.ex-item{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.ex-item:last-child{border-bottom:none}
+.check-circle{width:24px;height:24px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+.check-circle.checked{background:var(--green);border-color:var(--green)}
+.check-circle.checked::after{content:'✓';color:#000;font-size:12px;font-weight:700}
+.ex-name{font-weight:600;font-size:13px;margin-bottom:2px}
+.ex-detail{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* PHOTO UPLOAD */
+.photo-preview{width:100%;border-radius:10px;margin-top:10px;display:none;max-height:200px;object-fit:cover}
+#schedule-file-input{display:none}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════ HOME ══════════════════ -->
+<div class="screen active" id="s-home">
+  <div class="status-bar"></div>
+  <div class="topbar">
+    <div class="topbar-logo">JJ // #10</div>
+    <div class="topbar-right" id="home-date"></div>
+  </div>
+  <div class="scroll">
+
+    <div class="home-hero">
+      <div class="hgreet" id="greeting"></div>
+      <div class="hname">Joe-Joe <span style="color:var(--gold)">Richardson</span></div>
+      <div class="hday" id="training-day"></div>
+    </div>
+
+    <!-- MATCH COUNTDOWN -->
+    <div class="match-row">
+      <div class="match-left">
+        <div class="mlabel">Next Match</div>
+        <div class="mdays" id="match-days">—</div>
+        <div class="munit">days away</div>
+      </div>
+      <div class="match-right">
+        <div class="match-date-display" id="match-date-display">Set match date</div>
+        <input type="date" class="match-date-input" id="match-date-input" onchange="saveMatchDate()">
+      </div>
+    </div>
+
+    <!-- GOAL TRACKER -->
+    <div class="goal-section">
+      <div class="goal-section-title">
+        Season Goals — 2026/27
+        <span id="goals-season-pct" style="color:var(--muted);font-size:8px;"></span>
+      </div>
+      <div class="goal-grid">
+        <div class="goal-box" id="goals-box">
+          <div class="goal-type">⚽ Goals</div>
+          <div class="goal-counter-row">
+            <button class="goal-btn goal-btn-minus" onclick="updateGoal('goals',-1)">−</button>
+            <div class="goal-score-display">
+              <div class="goal-num" id="goals-num">0</div>
+              <div class="goal-slash">/</div>
+              <div class="goal-target-num">20</div>
+            </div>
+            <button class="goal-btn goal-btn-plus" onclick="updateGoal('goals',1)">+</button>
+          </div>
+          <div class="goal-remaining" id="goals-rem">20 to go</div>
+          <div class="goal-progress"><div class="goal-progress-fill" id="goals-bar" style="width:0%"></div></div>
+        </div>
+        <div class="goal-box" id="assists-box">
+          <div class="goal-type">🎯 Assists</div>
+          <div class="goal-counter-row">
+            <button class="goal-btn goal-btn-minus" onclick="updateGoal('assists',-1)">−</button>
+            <div class="goal-score-display">
+              <div class="goal-num" id="assists-num">0</div>
+              <div class="goal-slash">/</div>
+              <div class="goal-target-num">20</div>
+            </div>
+            <button class="goal-btn goal-btn-plus" onclick="updateGoal('assists',1)">+</button>
+          </div>
+          <div class="goal-remaining" id="assists-rem">20 to go</div>
+          <div class="goal-progress"><div class="goal-progress-fill" id="assists-bar" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="qa" onclick="nav('s-checkin')">
+      <div class="qa-icon">📋</div>
+      <div><div class="qa-label">Morning Check-In</div><div class="qa-sub">Log weight, sleep, readiness</div></div>
+      <div class="qa-arrow">›</div>
+    </div>
+    <div class="qa" onclick="nav('s-post')">
+      <div class="qa-icon">⚡</div>
+      <div><div class="qa-label">Post-Training Add-On</div><div class="qa-sub">Get your science-backed session</div></div>
+      <div class="qa-arrow">›</div>
+    </div>
+    <div class="qa" onclick="nav('s-schedule')">
+      <div class="qa-icon">📅</div>
+      <div><div class="qa-label">Weekly Schedule</div><div class="qa-sub" id="schedule-qa-sub">Individual block + season plan</div></div>
+      <div class="qa-arrow">›</div>
+    </div>
+    <div class="qa" onclick="nav('s-activation')">
+      <div class="qa-icon">🔥</div>
+      <div><div class="qa-label">Activation Protocol</div><div class="qa-sub">Pre-training checklist</div></div>
+      <div class="qa-arrow">›</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════ MORNING CHECK-IN ══════════════════ -->
+<div class="screen" id="s-checkin">
+  <div class="status-bar"></div>
+  <div class="topbar">
+    <div style="cursor:pointer;color:var(--muted);font-size:22px" onclick="nav('s-home')">‹</div>
+    <div class="topbar-logo">Morning Check-In</div>
+    <div style="width:24px"></div>
+  </div>
+  <div class="scroll">
+    <div class="stag">Daily Log</div>
+    <div class="ptitle">How are you<br><span>today?</span></div>
+
+    <div class="fg"><label class="flbl">Weight (kg)</label><input class="finput" type="number" step="0.1" id="ci-weight" placeholder="e.g. 75.8"></div>
+    <div class="fg"><label class="flbl">Sleep — hours</label><input class="finput" type="number" step="0.5" id="ci-sleep-h" placeholder="e.g. 7.5"></div>
+    <div class="fg">
+      <label class="flbl">Sleep quality — <span id="sq-val" style="color:var(--gold)">7</span>/10</label>
+      <input type="range" class="slider" min="1" max="10" value="7" id="ci-sq" oninput="document.getElementById('sq-val').textContent=this.value">
+    </div>
+    <div class="fg">
+      <label class="flbl">Overall readiness — <span id="rd-val" style="color:var(--gold)">7</span>/10</label>
+      <input type="range" class="slider" min="1" max="10" value="7" id="ci-rd" oninput="document.getElementById('rd-val').textContent=this.value">
+    </div>
+    <div class="fg"><label class="flbl">Soreness — location + severity</label><input class="finput" type="text" id="ci-sore" placeholder="e.g. Left hamstring 3/10"></div>
+    <div class="fg"><label class="flbl">Today's Team Training Session</label><input class="finput" type="text" id="ci-session" placeholder="e.g. MD-3 high intensity — lots of running and pressing"></div>
+    <div class="fg"><label class="flbl">Yesterday's nutrition (brief)</label><textarea class="ftextarea" id="ci-nutr" placeholder="e.g. Oats + protein AM, chicken rice lunch, pasta dinner"></textarea></div>
+    <div class="fg"><label class="flbl">Water intake yesterday (litres) — target 3L training / 2.5L rest</label><input class="finput" type="number" step="0.5" id="ci-water" placeholder="e.g. 2.8"></div>
+    <div class="fg"><label class="flbl">Anything notable</label><textarea class="ftextarea" id="ci-notes" placeholder="e.g. Slight R knee tightness, feeling motivated..."></textarea></div>
+
+    <button class="btn btn-gold" onclick="submitMorning()">Analyse My Day →</button>
+    <div id="morning-response" style="display:none">
+      <div class="aibox"><div class="aibox-hdr">Claude's Assessment</div><div class="aicontent" id="morning-text"></div></div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ POST-TRAINING ══════════════════ -->
+<div class="screen" id="s-post">
+  <div class="status-bar"></div>
+  <div class="topbar">
+    <div style="cursor:pointer;color:var(--muted);font-size:22px" onclick="nav('s-home')">‹</div>
+    <div class="topbar-logo">Post-Training</div>
+    <div style="width:24px"></div>
+  </div>
+  <div class="scroll">
+    <div class="stag">Add-On Prescription</div>
+    <div class="ptitle">Session done.<br><span>What's next?</span></div>
+
+    <div class="card card-gold" style="margin-bottom:14px">
+      <div style="font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:12px">① Team Training — Primary Input</div>
+      <div class="fg" style="margin-bottom:10px"><label class="flbl">What did the team do today?</label><textarea class="ftextarea" id="pt-team-desc" placeholder="e.g. High press patterns, lots of sprinting, 11v11 game at full intensity — coach pushed hard for 80 min"></textarea></div>
+      <div class="fg" style="margin-bottom:10px">
+        <label class="flbl">Team session intensity — <span id="team-int-val" style="color:var(--gold)">7</span>/10</label>
+        <div class="slider-row">
+          <span style="font-size:10px;color:var(--muted)">Easy</span>
+          <input type="range" class="slider" min="1" max="10" value="7" id="pt-team-int" oninput="document.getElementById('team-int-val').textContent=this.value">
+          <span style="font-size:10px;color:var(--muted)">Max</span>
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:0"><label class="flbl">Team session duration (minutes)</label><input class="finput" type="number" id="pt-team-dur" placeholder="e.g. 90"></div>
+    </div>
+
+    <div class="card card-blue" style="margin-bottom:14px" id="md-auto-display">
+      <div style="font-family:var(--mono);font-size:8px;letter-spacing:.15em;color:var(--blue);text-transform:uppercase;margin-bottom:4px">Auto-Detected from Schedule</div>
+      <div id="md-auto-text" style="font-size:13px;color:var(--muted)">Upload your weekly schedule to auto-detect match day position</div>
+    </div>
+
+    <div style="font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:12px">② Your Body Right Now</div>
+
+    <div class="fg"><label class="flbl">Any individual work done on top of team session?</label>
+      <select class="fselect" id="pt-type">
+        <option value="none">No individual work today</option>
+        <option value="finishing">Finishing / set piece technical session</option>
+        <option value="gym_lower">Gym — lower body</option>
+        <option value="gym_upper">Gym — upper body</option>
+        <option value="lactate">Lactate run (GA2 or WSA)</option>
+        <option value="sprints">Sprint repeats</option>
+      </select>
+    </div>
+    <div class="fg"><label class="flbl">Session duration (minutes)</label><input class="finput" type="number" id="pt-dur" placeholder="e.g. 90"></div>
+    <div class="fg">
+      <label class="flbl">Legs right now — <span id="lg-val" style="color:var(--gold)">6</span>/10</label>
+      <div class="slider-row">
+        <span style="font-size:10px;color:var(--muted)">Dead</span>
+        <input type="range" class="slider" min="1" max="10" value="6" id="pt-legs" oninput="document.getElementById('lg-val').textContent=this.value">
+        <span style="font-size:10px;color:var(--muted)">Fresh</span>
+      </div>
+    </div>
+    <div class="fg"><label class="flbl">Post-session soreness / tightness</label><input class="finput" type="text" id="pt-sore" placeholder="e.g. Tight left hamstring, quad fatigue"></div>
+    <div class="fg"><label class="flbl">Time available for add-on</label>
+      <select class="fselect" id="pt-time">
+        <option value="none">No time / too tired</option>
+        <option value="20">20 minutes</option>
+        <option value="30">30 minutes</option>
+        <option value="45">45 minutes</option>
+        <option value="60">60+ minutes</option>
+      </select>
+    </div>
+    <div class="fg"><label class="flbl">Equipment available</label>
+      <select class="fselect" id="pt-equip">
+        <option value="gym_pitch">Full gym + pitch</option>
+        <option value="gym">Gym only</option>
+        <option value="pitch">Pitch only</option>
+        <option value="home">Home only — no equipment</option>
+      </select>
+    </div>
+    <div class="fg"><label class="flbl">Anything else to flag</label><textarea class="ftextarea" id="pt-notes" placeholder="e.g. Double session tomorrow, felt sharp today..."></textarea></div>
+
+    <button class="btn btn-gold" onclick="submitPost()">Get My Prescription →</button>
+    <div id="post-response" style="display:none">
+      <div class="aibox"><div class="aibox-hdr">Today's Add-On Prescription</div><div class="aicontent" id="post-text"></div></div>
+      <button class="btn btn-outline" style="margin-top:10px" onclick="saveAddonToSchedule()">Save to Today's Schedule →</button>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ SCHEDULE ══════════════════ -->
+<div class="screen" id="s-schedule">
+  <div class="status-bar"></div>
+  <div class="topbar">
+    <div style="cursor:pointer;color:var(--muted);font-size:22px" onclick="nav('s-home')">‹</div>
+    <div class="topbar-logo">Schedule</div>
+    <div style="width:24px"></div>
+  </div>
+  <div class="scroll">
+    <div class="stag" id="sched-tag">June 1–14 · Individual Block</div>
+    <div class="ptitle" id="sched-title">Training<br><span>Schedule</span></div>
+
+    <div class="pill-tabs">
+      <button class="pill-tab active" onclick="switchSchedTab('individual',this)" id="tab-individual">Individual Block</button>
+      <button class="pill-tab" onclick="switchSchedTab('weekly',this)" id="tab-weekly">This Week</button>
+    </div>
+
+    <!-- INDIVIDUAL BLOCK -->
+    <div id="sched-individual">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6">14 days. No excuses. Every session has a purpose. Tap any day to expand.</div>
+      <div id="individual-days"></div>
+    </div>
+
+    <!-- WEEKLY TEAM SCHEDULE -->
+    <div id="sched-weekly" style="display:none">
+      <div class="schedule-mode-banner">
+        <strong>Season Mode.</strong> Upload your weekly team schedule every Sunday or Monday. Claude reads it, assigns MD positions to each day, then builds your full weekly plan including finishing sessions, gym work, and lactate runs around the team training.
+      </div>
+
+      <div class="upload-zone" onclick="document.getElementById('schedule-file-input').click()">
+        <div class="upload-zone-icon">📸</div>
+        <div class="upload-zone-text"><strong>Tap to upload weekly schedule</strong><br>Photo or screenshot of team schedule</div>
+        <img id="schedule-preview" class="photo-preview">
+      </div>
+      <input type="file" id="schedule-file-input" accept="image/*" onchange="handleScheduleUpload(event)">
+
+      <div id="schedule-analyzing" style="display:none;text-align:center;padding:20px 0">
+        <div class="ldots"><span></span><span></span><span></span></div>
+        <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:10px;letter-spacing:.1em">READING SCHEDULE + BUILDING WEEK PLAN...</div>
+      </div>
+
+      <div id="weekly-plan" style="display:none">
+        <div class="week-plan-header">
+          <div class="week-plan-title" id="week-plan-title">Week Plan</div>
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('schedule-file-input').click()">Update</button>
+        </div>
+        <div id="weekly-days"></div>
+      </div>
+
+      <div id="no-schedule-yet" style="text-align:center;padding:30px 0;color:var(--muted);font-size:13px;line-height:1.7">
+        No schedule uploaded yet.<br>Upload your team's weekly schedule<br>to get your full week plan.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════ ACTIVATION ══════════════════ -->
+<div class="screen" id="s-activation">
+  <div class="status-bar"></div>
+  <div class="topbar">
+    <div style="cursor:pointer;color:var(--muted);font-size:22px" onclick="nav('s-home')">‹</div>
+    <div class="topbar-logo">Activation</div>
+    <div style="width:24px"></div>
+  </div>
+  <div class="scroll">
+    <div class="stag">Pre-Training Protocol</div>
+    <div class="ptitle">Activation<br><span>Protocol</span></div>
+
+    <div class="pill-tabs">
+      <button class="pill-tab active" onclick="switchAct('standard',this)">Standard</button>
+      <button class="pill-tab" onclick="switchAct('matchday',this)">Match Day</button>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div>
+        <div class="prog-text" id="act-prog-text">0 of 20 completed</div>
+        <div class="prog-bar"><div class="prog-fill" id="act-prog-bar" style="width:0%"></div></div>
+      </div>
+      <button class="btn btn-outline btn-sm" onclick="resetAct()">Reset</button>
+    </div>
+
+    <div id="act-list"></div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ CELEBRATION ══════════════════ -->
+<div class="celebration" id="celebration">
+  <div class="cel-emoji" id="cel-emoji">⚽</div>
+  <div class="cel-title" id="cel-title">20 GOALS!</div>
+  <div class="cel-sub" id="cel-sub">You did it. The work paid off.<br>This is what belief looks like.</div>
+  <button class="cel-close" onclick="document.getElementById('celebration').classList.remove('show')">Let's Keep Going →</button>
+</div>
+
+<!-- ══════════════════ BOTTOM NAV ══════════════════ -->
+<nav class="bnav">
+  <button class="bni active" id="nav-s-home" onclick="nav('s-home')"><div class="bni-icon">🏠</div>Home</button>
+  <button class="bni" id="nav-s-checkin" onclick="nav('s-checkin')"><div class="bni-icon">📋</div>Check-In</button>
+  <button class="bni" id="nav-s-post" onclick="nav('s-post')"><div class="bni-icon">⚡</div>Add-On</button>
+  <button class="bni" id="nav-s-schedule" onclick="nav('s-schedule')"><div class="bni-icon">📅</div>Schedule</button>
+  <button class="bni" id="nav-s-activation" onclick="nav('s-activation')"><div class="bni-icon">🔥</div>Activate</button>
+</nav>
+
+<script>
+// ── NAVIGATION ───────────────────────────────────────────────────────
+const SCREENS = ['s-home','s-checkin','s-post','s-schedule','s-activation'];
+function nav(id) {
+  SCREENS.forEach(s => {
+    document.getElementById(s).classList.remove('active');
+    const nb = document.getElementById('nav-'+s);
+    if(nb) nb.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+  const nb = document.getElementById('nav-'+id);
+  if(nb) nb.classList.add('active');
+}
+
+// ── DATE & HOME INIT ─────────────────────────────────────────────────
+function initHome() {
+  const now = new Date();
+  const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('home-date').textContent = `${DAYS[now.getDay()]} ${now.getDate()} ${MONTHS[now.getMonth()]}`;
+  const h = now.getHours();
+  document.getElementById('greeting').textContent = h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+
+  // Training day label
+  const blockStart = new Date('2025-06-01');
+  const blockEnd = new Date('2025-06-14');
+  const preseason = new Date('2025-06-15');
+  if(now >= blockStart && now <= blockEnd) {
+    const d = Math.ceil((now-blockStart)/(1000*60*60*24))+1;
+    document.getElementById('training-day').textContent = `Individual Block · Day ${d} of 14`;
+  } else if(now < blockStart) {
+    const d = Math.ceil((blockStart-now)/(1000*60*60*24));
+    document.getElementById('training-day').textContent = `${d} days until individual block`;
+  } else {
+    document.getElementById('training-day').textContent = `Pre-Season / Season 2026/27`;
+  }
+
+  // Match countdown
+  const saved = localStorage.getItem('jj-match-date');
+  if(saved) {
+    document.getElementById('match-date-input').value = saved;
+    updateMatchCountdown(saved);
+  }
+
+  // Goals
+  renderGoals();
+}
+
+// ── MATCH DATE ───────────────────────────────────────────────────────
+function saveMatchDate() {
+  const val = document.getElementById('match-date-input').value;
+  localStorage.setItem('jj-match-date', val);
+  updateMatchCountdown(val);
+}
+function updateMatchCountdown(dateStr) {
+  const match = new Date(dateStr);
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  const diff = Math.ceil((match-now)/(1000*60*60*24));
+  document.getElementById('match-days').textContent = diff>0?diff:diff===0?'Today':'—';
+  const opts = {weekday:'short',day:'numeric',month:'short'};
+  document.getElementById('match-date-display').textContent = match.toLocaleDateString('en-GB',opts);
+}
+
+// ── GOAL TRACKER ─────────────────────────────────────────────────────
+function getGoals() {
+  return {
+    goals: parseInt(localStorage.getItem('jj-goals')||'0'),
+    assists: parseInt(localStorage.getItem('jj-assists')||'0')
+  };
+}
+function renderGoals() {
+  const {goals,assists} = getGoals();
+  document.getElementById('goals-num').textContent = goals;
+  document.getElementById('assists-num').textContent = assists;
+  document.getElementById('goals-rem').textContent = goals>=20?'✓ Target reached!':`${20-goals} to go`;
+  document.getElementById('assists-rem').textContent = assists>=20?'✓ Target reached!':`${20-assists} to go`;
+  document.getElementById('goals-bar').style.width = Math.min(100,(goals/20)*100)+'%';
+  document.getElementById('assists-bar').style.width = Math.min(100,(assists/20)*100)+'%';
+  if(goals>=20) document.getElementById('goals-box').classList.add('has-progress');
+  if(assists>=20) document.getElementById('assists-box').classList.add('has-progress');
+  const total = goals+assists;
+  document.getElementById('goals-season-pct').textContent = total>0?`${total}/40 combined`:'';
+}
+function updateGoal(type, delta) {
+  const current = parseInt(localStorage.getItem('jj-'+type)||'0');
+  const newVal = Math.max(0, current+delta);
+  localStorage.setItem('jj-'+type, newVal);
+
+  // Pop animation
+  const numEl = document.getElementById(type.replace('s','')==='goal'?'goals-num':type+'-num');
+  const el = document.getElementById(type+'-num');
+  if(el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+
+  // Check for 20
+  if(newVal===20 && delta>0) {
+    setTimeout(()=>{
+      document.getElementById('cel-title').textContent = type==='goals'?'20 GOALS!':'20 ASSISTS!';
+      document.getElementById('cel-emoji').textContent = type==='goals'?'⚽':'🎯';
+      document.getElementById('cel-sub').textContent = 'You did it. The work paid off.\nThis is what belief looks like.';
+      document.getElementById('celebration').classList.add('show');
+    }, 400);
+  }
+  renderGoals();
+}
+
+// ── SCHEDULE TABS ────────────────────────────────────────────────────
+function switchSchedTab(tab, btn) {
+  document.querySelectorAll('.pill-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sched-individual').style.display = tab==='individual'?'block':'none';
+  document.getElementById('sched-weekly').style.display = tab==='weekly'?'block':'none';
+}
+
+// ── SCHEDULE UPLOAD ───────────────────────────────────────────────────
+let weeklyScheduleData = null;
+let lastAddonText = '';
+
+async function handleScheduleUpload(event) {
+  const file = event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const base64 = e.target.result.split(',')[1];
+    const preview = document.getElementById('schedule-preview');
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+    document.getElementById('schedule-analyzing').style.display = 'block';
+    document.getElementById('weekly-plan').style.display = 'none';
+    document.getElementById('no-schedule-yet').style.display = 'none';
+    try {
+      const result = await analyzeSchedule(base64);
+      weeklyScheduleData = result;
+      renderWeeklyPlan(result);
+      updateMDAutoDetect(result);
+      localStorage.setItem('jj-weekly-schedule', JSON.stringify(result));
+    } catch(err) {
+      document.getElementById('schedule-analyzing').style.display = 'none';
+      document.getElementById('no-schedule-yet').style.display = 'block';
+      document.getElementById('no-schedule-yet').textContent = 'Could not read schedule. Please try a clearer photo.';
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function analyzeSchedule(base64Image) {
+  const now = new Date();
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      model:"claude-sonnet-4-20250514",
+      max_tokens:2000,
+      system:`You are the performance coach for Joe-Joe Richardson, professional footballer #10 in Germany. Season goal: 20 goals + 20 assists 2026/27. Physical profile: 183cm, 75.5kg target 78kg. Injury history: Grade 2b/c right rectus femoris — hamstring protection is critical. Key fitness data: IANS 13.8 km/h, recovery lactate 7.46 mmol/L. 
+
+When given a weekly team schedule image, you must:
+1. Read the days and sessions from the image
+2. Identify match day (MD) and assign MD positions to each day (MD+1, MD+2, MD-3, MD-2, MD-1, MD)
+3. For each day, prescribe an optimal add-on session based on the science: finishing sessions, gym work, or lactate runs. Scientific principles: MD-4/MD-3 = higher load ok, MD-2 = technical only, MD-1 = recovery/activation only, MD+1 = active recovery only, MD = match preparation only.
+4. Return ONLY valid JSON in this exact format with no other text:
+{
+  "weekLabel": "Week of [dates]",
+  "matchDate": "YYYY-MM-DD or null",
+  "days": [
+    {
+      "dayName": "Monday",
+      "date": "2 Jun",
+      "mdPosition": "MD-3",
+      "teamSession": "Description of team session",
+      "teamLoad": "high|medium|low|rest",
+      "addonTitle": "Title of prescribed add-on",
+      "addonSessions": [
+        {
+          "type": "finishing|gym_lower|gym_upper|lactate|set_pieces|recovery|rest",
+          "title": "Session title",
+          "timing": "After training / Evening",
+          "exercises": [
+            {"name":"Exercise name","sets":"3","reps":"8","detail":"Notes on execution"}
+          ]
+        }
+      ],
+      "addonRationale": "Brief science rationale for why this add-on"
+    }
+  ]
+}`,
+      messages:[{
+        role:"user",
+        content:[
+          {type:"image",source:{type:"base64",media_type:"image/jpeg",data:base64Image}},
+          {type:"text",text:`Today is ${now.toDateString()}. Read this team training schedule. Identify the match day and assign MD positions. Build the full week plan with science-backed add-on sessions. Return only valid JSON.`}
+        ]
+      }]
+    })
+  });
+  const data = await response.json();
+  const text = data.content[0].text.trim();
+  const clean = text.replace(/```json|```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+function renderWeeklyPlan(data) {
+  document.getElementById('schedule-analyzing').style.display = 'none';
+  document.getElementById('weekly-plan').style.display = 'block';
+  document.getElementById('week-plan-title').textContent = data.weekLabel || 'This Week';
+
+  // Auto-set match date if found
+  if(data.matchDate) {
+    document.getElementById('match-date-input').value = data.matchDate;
+    localStorage.setItem('jj-match-date', data.matchDate);
+    updateMatchCountdown(data.matchDate);
+  }
+
+  const container = document.getElementById('weekly-days');
+  container.innerHTML = '';
+  const now = new Date();
+
+  data.days.forEach((day, i) => {
+    const card = document.createElement('div');
+    const isToday = day.dayName === ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()];
+    card.className = `week-day-card ${isToday?'today':''}`;
+
+    const loadColors = {high:'var(--red)',medium:'var(--gold)',low:'var(--green)',rest:'var(--blue)'};
+    const lc = loadColors[day.teamLoad] || 'var(--muted)';
+
+    let addonsHtml = '';
+    if(day.addonSessions && day.addonSessions.length) {
+      day.addonSessions.forEach(s => {
+        let exHtml = '';
+        if(s.exercises && s.exercises.length) {
+          exHtml = s.exercises.map(ex=>`
+            <div class="aicontent"><div class="ex-row">
+              <div><div class="ex-name">${ex.name}</div><div class="ex-detail">${ex.detail||''}</div></div>
+              <div class="ex-sets">${ex.sets?ex.sets+'×':''}${ex.reps||''}</div>
+            </div></div>`).join('');
+        }
+        addonsHtml += `
+          <div class="addon-card">
+            <div class="addon-label">ADD-ON: ${s.title}</div>
+            <div style="font-family:var(--mono);font-size:8px;color:var(--muted);margin-bottom:6px;letter-spacing:.1em">${s.timing||''}</div>
+            ${exHtml}
+            ${day.addonRationale?`<div style="font-size:10px;color:var(--muted);margin-top:8px;line-height:1.5;font-style:italic">${day.addonRationale}</div>`:''}
+          </div>`;
+      });
+    }
+
+    card.innerHTML = `
+      <div class="wdc-header" onclick="toggleWDC(this)">
+        <div class="wdc-left">
+          ${isToday?'<span class="badge badge-today" style="margin-right:6px">TODAY</span>':''}
+          <div>
+            <div class="wdc-name">${day.dayName} ${day.date||''}</div>
+            <div class="wdc-md" style="color:${lc}">${day.mdPosition} · ${day.teamLoad?.toUpperCase()||''}</div>
+          </div>
+        </div>
+        <div class="wdc-expand">▾</div>
+      </div>
+      <div class="wdc-body ${isToday?'open':''}">
+        <div class="session-block">
+          <div class="sb-time">Team Session</div>
+          <div class="sb-title">${day.teamSession||'See schedule'}</div>
+        </div>
+        ${addonsHtml}
+      </div>`;
+    container.appendChild(card);
+    if(isToday) card.querySelector('.wdc-expand').classList.add('open');
+  });
+}
+
+function toggleWDC(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.wdc-expand');
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+function updateMDAutoDetect(data) {
+  const now = new Date();
+  const todayName = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()];
+  const todayData = data.days?.find(d => d.dayName === todayName);
+  if(todayData) {
+    document.getElementById('md-auto-text').textContent = `Today is ${todayData.mdPosition} — ${todayData.teamSession}`;
+    document.getElementById('md-auto-text').style.color = 'var(--text)';
+  }
+}
+
+function saveAddonToSchedule() {
+  // Save last addon response to today's schedule slot
+  if(!lastAddonText) return;
+  const saved = JSON.parse(localStorage.getItem('jj-addons') || '{}');
+  const today = new Date().toDateString();
+  saved[today] = lastAddonText;
+  localStorage.setItem('jj-addons', JSON.stringify(saved));
+  alert('Saved to today\'s schedule ✓');
+}
+
+// ── LOAD SAVED WEEKLY SCHEDULE ────────────────────────────────────────
+function loadSavedSchedule() {
+  const saved = localStorage.getItem('jj-weekly-schedule');
+  if(saved) {
+    try {
+      weeklyScheduleData = JSON.parse(saved);
+      document.getElementById('no-schedule-yet').style.display = 'none';
+      renderWeeklyPlan(weeklyScheduleData);
+      updateMDAutoDetect(weeklyScheduleData);
+    } catch(e){}
+  }
+}
+
+// ── CLAUDE API ────────────────────────────────────────────────────────
+function buildSystemPrompt() {
+  const schedCtx = weeklyScheduleData ? `Current week schedule: ${JSON.stringify(weeklyScheduleData.days?.map(d=>({day:d.dayName,md:d.mdPosition,team:d.teamSession})))}` : 'No schedule uploaded yet.';
+  const recentLegs = JSON.parse(localStorage.getItem('jj-legs-history')||'[]').slice(-5);
+  const avgLegs = recentLegs.length ? (recentLegs.reduce((a,b)=>a+b,0)/recentLegs.length).toFixed(1) : 'unknown';
+  return `You are the personal performance coach for Joe-Joe Richardson, professional footballer #10 in Germany. Season goal: 20 goals + 20 assists 2026/27. Physical: 183cm, 75.5kg target 78kg. Injury: Grade 2b/c right rectus femoris — Nordic hamstring curls are non-negotiable in every lower body session. IANS: 13.8 km/h, recovery lactate 7.46 mmol/L (poor clearance — WSA intervals and GA2 threshold runs are priority for fitness improvement). Supplements: creatine 5g daily, omega-3, magnesium glycinate pre-sleep, whey isolate, vitamin D3+K2, collagen + vitamin C 30min pre-training. ${schedCtx} Average recent legs score: ${avgLegs}/10. Be direct and specific. Lead with key point. Use bold for key numbers and exercise names. Keep under 350 words.`;
+}
+
+async function callClaude(prompt, isJson=false) {
+  const resp = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      model:"claude-sonnet-4-20250514",
+      max_tokens:1000,
+      system:buildSystemPrompt(),
+      messages:[{role:"user",content:prompt}]
+    })
+  });
+  const data = await resp.json();
+  return data.content[0].text;
+}
+
+function formatResponse(text) {
+  return text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+}
+
+async function submitMorning() {
+  const w=document.getElementById('ci-weight').value;
+  const sh=document.getElementById('ci-sleep-h').value;
+  const sq=document.getElementById('ci-sq').value;
+  const rd=document.getElementById('ci-rd').value;
+  const sore=document.getElementById('ci-sore').value;
+  const sess=document.getElementById('ci-session').value;
+  const nutr=document.getElementById('ci-nutr').value;
+  const water=document.getElementById('ci-water').value;
+  const notes=document.getElementById('ci-notes').value;
+
+  // Save weight history
+  const wh = JSON.parse(localStorage.getItem('jj-weight-history')||'[]');
+  if(w) { wh.push({date:new Date().toDateString(),weight:parseFloat(w)}); localStorage.setItem('jj-weight-history',JSON.stringify(wh.slice(-90))); }
+
+  const respDiv=document.getElementById('morning-response');
+  const textDiv=document.getElementById('morning-text');
+  respDiv.style.display='block';
+  textDiv.innerHTML='<div class="ldots"><span></span><span></span><span></span></div>';
+
+  const md = weeklyScheduleData ? ` Today's match day position from uploaded schedule: ${weeklyScheduleData.days?.find(d=>d.dayName===new Date().toLocaleDateString('en-US',{weekday:'long'}))?.mdPosition||'unknown'}.` : '';
+
+  const prompt = `Morning check-in:
+Weight: ${w||'not logged'}kg (starting ~75.5kg, target 78kg — ${w?(75.5+(parseFloat(w)-75.5)>0?'+':'')+(parseFloat(w)-75.5).toFixed(1)+'kg from start':'—'})
+Sleep: ${sh||'?'} hours, quality ${sq}/10
+Readiness: ${rd}/10
+Soreness: ${sore||'none'}
+Today's plan: ${sess||'not specified'}${md}
+Yesterday's nutrition: ${nutr||'not logged'}
+Water yesterday: ${water||'?'}L (target 3L training / 2.5L rest)
+Notes: ${notes||'none'}
+
+Give: (1) Readiness assessment and any flags — be direct about injury signals especially hamstring/quad. (2) Today's nutrition priority based on training demand. (3) Hydration flag if under target. (4) One specific cue tied to 20/20 goal.`;
+
+  try {
+    const r = await callClaude(prompt);
+    textDiv.innerHTML = formatResponse(r);
+  } catch(e) {
+    textDiv.innerHTML='<span style="color:var(--red)">Connection error. Check internet and try again.</span>';
+  }
+}
+
+async function submitPost() {
+  const teamDesc=document.getElementById('pt-team-desc').value;
+  const teamInt=document.getElementById('pt-team-int').value;
+  const teamDur=document.getElementById('pt-team-dur').value;
+  const indWork=document.getElementById('pt-type').value;
+  const dur=document.getElementById('pt-dur').value;
+  const legs=document.getElementById('pt-legs').value;
+  const sore=document.getElementById('pt-sore').value;
+  const time=document.getElementById('pt-time').value;
+  const equip=document.getElementById('pt-equip').value;
+  const notes=document.getElementById('pt-notes').value;
+
+  // Save legs history for intensity tracking
+  const lh = JSON.parse(localStorage.getItem('jj-legs-history')||'[]');
+  lh.push(parseInt(legs));
+  localStorage.setItem('jj-legs-history', JSON.stringify(lh.slice(-14)));
+
+  const now = new Date();
+  const todayName = now.toLocaleDateString('en-US',{weekday:'long'});
+  const todaySchedule = weeklyScheduleData?.days?.find(d=>d.dayName===todayName);
+  const mdPos = todaySchedule?.mdPosition || 'unknown — no schedule uploaded';
+
+  const respDiv=document.getElementById('post-response');
+  const textDiv=document.getElementById('post-text');
+  respDiv.style.display='block';
+  textDiv.innerHTML='<div class="ldots"><span></span><span></span><span></span></div>';
+
+  const recentLegs = JSON.parse(localStorage.getItem('jj-legs-history')||'[]').slice(-5);
+  const avgLegs = recentLegs.length?(recentLegs.reduce((a,b)=>a+b,0)/recentLegs.length).toFixed(1):'unknown';
+
+  const prompt = `Post-training prescription needed.
+
+TEAM TRAINING TODAY (primary input — most important factor):
+Description: ${teamDesc||'not provided'}
+Intensity: ${teamInt}/10
+Duration: ${teamDur||'?'} minutes
+
+Match week position: ${mdPos}
+Individual work also done today: ${indWork==='none'?'None':indWork}
+Legs right now: ${legs}/10 (1=dead, 10=fresh)
+Average legs over last ${recentLegs.length} sessions: ${avgLegs}/10
+Post-session soreness/tightness: ${sore||'none'}
+Time available for add-on: ${time} minutes
+Equipment available: ${equip}
+Notes: ${notes||'none'}
+
+The TEAM TRAINING intensity and description is the primary driver of this decision. Use it as the main input alongside the match week position.
+
+Scientific periodization rules:
+- Team session was HIGH intensity (7-10/10) OR MD-1: recovery protocol only — no gym, no hard running
+- Team session was MEDIUM (5-6/10) AND MD-3 or earlier AND legs ≥6: can add finishing session OR upper body gym
+- Team session was LOW (1-4/10) AND MD-3 or earlier AND legs ≥5: can add finishing, set pieces, lower body gym, or lactate run
+- MD+1 regardless of anything: active recovery only
+- MD (match day): pre-match activation only, nothing else
+- If average legs consistently below 5 over last 5 sessions: drop intensity one level regardless
+- Nordic hamstring curls ALWAYS included if any lower body work prescribed
+
+Format response as:
+
+**VERDICT: [REST & RECOVER / LIGHT TECHNICAL / GYM / LACTATE RUN]**
+Why: [one sentence science rationale based on team session + MD position]
+
+**SESSION: [Session Title]**
+Duration: [X minutes]
+
+Then list each exercise:
+**[Exercise Name]** — [sets]×[reps] — [key execution note]
+
+**Nutrition now:** [specific food/drink in next 2 hours]
+**Tonight:** [recovery priority]`;
+
+  try {
+    const r = await callClaude(prompt);
+    textDiv.innerHTML = formatResponse(r);
+    lastAddonText = r;
+  } catch(e) {
+    textDiv.innerHTML='<span style="color:var(--red)">Connection error. Check internet and try again.</span>';
+  }
+}
+
+// ── 14-DAY INDIVIDUAL SCHEDULE ────────────────────────────────────────
+const INDIVIDUAL_DAYS = [
+  {day:1,date:'Sun 1 Jun',theme:'Tests · Technical',load:'medium',sessions:[
+    {time:'AM — Tests',tags:['power'],title:'Baseline Tests',desc:'30m sprint ×3 (record best to 0.01s) · 5–0–5 agility ×3 each direction · Nordic curl max reps both legs · Body weight before food. These are your Season Day 1 benchmarks. Creatine: first 5g loading dose today.'},
+    {time:'PM',tags:['tech'],title:'Finishing Session A — Foundations',desc:'Block 1 (15 min): Close-range technique 8–10m. Inside foot, laces, outside. 20 reps each surface. Quiet eye — find a spot in the corner before every rep.\nBlock 2 (15 min): Progressive distance 14m×5, 16m×5, 18m×5, 20m×5. Track on target per distance.\nBlock 3 (15 min): Receive → turn → shoot. Wall. One touch to set, shoot on second. 15 reps each direction.\nBlock 4 (15 min): Late-run finishing — sprint from 35m, receive rolled pass, first-time finish. 10 reps.'}
+  ]},
+  {day:2,date:'Mon 2 Jun',theme:'Lactate · Explosive · Strength',load:'high',sessions:[
+    {time:'AM — 9:00',tags:['lact'],title:'GA2 Threshold Calibration Run',desc:'Activation 20 min → Warm up 10 min REKOM → 3×8 min @4:20–4:25/km · 3 min REKOM jog between → Cool down 5 min. Key check: broken conversation possible? Legs heavy rep 2? Report in check-in.'},
+    {time:'Mid-Morning (90 min after GA2)',tags:['power'],title:'Sprint Repeats',desc:'8×15m from standing. Full 2 min rest between every rep. CNS quality work — not cardio. First-step explosion and drive phase only.'},
+    {time:'PM — 3hrs after sprints',tags:['gym'],title:'Lower Body + Phase 1 Plyometrics',desc:'Hip thrusts 3×10 · Bulgarian split squats 3×8 each · Nordic curls 3×6 (4-count eccentric) · Single-leg RDL 3×10 each · Lateral band walks 3×15 each · Hip flexor isometric holds 3×30 sec.\nPlyos: Pogos 3×12 · Squat jumps 3×6 soft landing · Lateral box step-down 3×8 each. ~54 contacts.'}
+  ]},
+  {day:3,date:'Tue 3 Jun',theme:'Recovery · Set Pieces',load:'low',sessions:[
+    {time:'AM',tags:['rest'],title:'REKOM Easy Run — 25 min @>6:16/km',desc:'Fully conversational. Active recovery. Foot/arch protocol before (10 min). Creatine 4×5g with meals.'},
+    {time:'PM',tags:['set'],title:'Set Piece Session A — Free Kick Foundations + Corners',desc:'Block 1 (20 min): Free kicks, no wall, 18m. 5 reps each corner = 20 total. Pre-kick routine EVERY rep: place → step back → find exact spot → one breath → strike.\nBlock 2 (20 min): Left foot corners both sides. Left corner inswing to near post (10). Right corner outswing to far post (10).\nBlock 3 (20 min): Right foot corners. Right inswing (10). Left outswing (10). Target: ball reaches 6-yard box.'}
+  ]},
+  {day:4,date:'Wed 4 Jun',theme:'Lactate · Technical',load:'high',sessions:[
+    {time:'AM — 9:00',tags:['lact'],title:'WSA Lactate Clearance Intervals',desc:'Warm up 10 min REKOM → 6×35 sec @<3:54/km · 90 sec active REKOM jog between EVERY rep — never stand still. Active jog = MCT1/MCT4 upregulation mechanism. Cool down 10 min. Creatine maintenance 5g begins today.'},
+    {time:'PM — min 3hrs after WSA',tags:['tech'],title:'Finishing Session B — Weak Foot Only',desc:'No dominant foot this session. Every touch weak foot only.\nBlock 1 (15 min): Technical contact — 8m wall, pass/receive weak foot. 4×3 min.\nBlock 2 (20 min): Close-range weak foot — 10m, 30 reps. Hip rotation. Track on target.\nBlock 3 (15 min): Cut inside → weak foot shot. Wide → cut → finish across goal. 15 reps each side.\nBlock 4 (10 min): Weak foot volleys — toss waist height, volley from 10m. 10 reps.'}
+  ]},
+  {day:5,date:'Thu 5 Jun',theme:'Strength · Explosive · Technical',load:'medium',sessions:[
+    {time:'AM — 10:00',tags:['gym','power'],title:'Upper Body + Core + COD Agility',desc:'Pull-ups 4×8 · DB bench 3×10 · Cable rows 3×12 · Shoulder press 3×10 · Dead bugs 3×12 · Pallof press 3×12 each · Copenhagen planks 3×10 each · Rotational med ball throws 3×10.\nCOD: Ladder lateral two-step 3 sets · Illinois agility 6 reps · Cone shuttle 5–10–15m, 5 reps.\nPhase 1 Plyos Day 2: Broad jumps 2×4 · Line hops 2×15 sec · Forward skip for height 2×15m. ~40 contacts.'},
+    {time:'PM',tags:['tech'],title:'Finishing Session C — Dominant Foot Under Pressure',desc:'Block 1 (20 min): Receive under passive pressure → turn → shoot in 2 touches. 20 reps.\nBlock 2 (20 min): Dribble past 2 cones → composure touch → finish. 15 reps varied angles.\nBlock 3 (20 min): Free kick with 4-cone wall at 9m. From 18m. 5 reps each corner.'}
+  ]},
+  {day:6,date:'Fri 6 Jun',theme:'Lactate · Set Pieces',load:'low',sessions:[
+    {time:'AM',tags:['lact'],title:'GA1 Aerobic Run — 45 min @5:22–6:15/km',desc:'Easy and conversational throughout. Aerobic base — supports GA2/WSA adaptation. Do not drift into GA2.'},
+    {time:'PM',tags:['set'],title:'Set Piece Session B — Free Kicks with Wall + Corners',desc:'Block 1 (25 min): 4-cone wall at 9m. Shoot 18–22m. 5 reps each corner. Track vs Day 3.\nBlock 2 (20 min): Left foot free kicks 18m, no wall. Accuracy. 20 reps.\nBlock 3 (15 min): Short corner combinations — to rebounder, receive, cross or shoot. 8 reps each.'}
+  ]},
+  {day:7,date:'Sat 7 Jun',theme:'Recovery · Mental',load:'rest',sessions:[
+    {time:'All day',tags:['rest'],title:'Mandatory Full Rest',desc:'No physical training. Sauna: ~100°C, 15–20 min.\nVideo review (20 min): Trent Alexander-Arnold + Beckham free kick technique. Study: run-up angle, plant foot, contact point, follow-through.\nVisualization (10 min): Free kick top corner. Then late-game goal — composed, decisive.\nSleep early. Week 2 is harder.'}
+  ]},
+  {day:8,date:'Sun 8 Jun',theme:'Explosive · Strength · Technical',load:'high',sessions:[
+    {time:'AM — 9:00',tags:['power'],title:'Resisted Sprints',desc:'Activation (20 min) → Resisted sprints band/sled (10–15% bodyweight): 6×20m. Full 3 min recovery. Lateral shuffle: 8×10m each direction.'},
+    {time:'Mid-Morning',tags:['gym'],title:'Heavy Lower Body + Phase 2 Plyometrics',desc:'Hip thrusts 4×8 heavy · Bulgarian split squats 4×6 heavy each · Nordic curls 4×6 (3-count eccentric) · Box jumps 4×5 soft landing · Lateral band walks 3×20 · Single-leg press 3×10.\nPhase 2 Plyos: Hurdle hops bilateral 3×5 · Single-leg forward hops 3×4 each (equal volume both) · Lateral bounds 3×5 each. ~60 contacts.'},
+    {time:'PM — 3hrs after gym',tags:['tech'],title:'Finishing Session D — Combination (Fatigued)',desc:'Legs tired = intentional. Trains 80th minute composure.\nBlock 1 (20 min): Receive → turn → shoot with 3-sec time pressure. 20 reps each direction.\nBlock 2 (20 min): Late runs in behind, first-time finish, both feet. 20 reps.\nBlock 3 (20 min): Give-and-go → run in behind → receive → finish first time. 12 reps each foot.'}
+  ]},
+  {day:9,date:'Mon 9 Jun',theme:'Double Lactate · Set Pieces',load:'high',sessions:[
+    {time:'AM — 9:00',tags:['lact'],title:'⚡ WSA Clearance — Most Important Fitness Day',desc:'Warm up 10 min → 8×35 sec @<3:54/km · 90 sec active REKOM jog between EVERY rep. Active jog = mechanism. Never stand still. Cool down 10 min.'},
+    {time:'Early Afternoon (3hrs after WSA)',tags:['lact'],title:'GA2 Threshold Run',desc:'3×10 min @3:54–4:15/km · 2.5 min REKOM jog between. If Day 2 felt comfortable → target 4:08/km. Warm up 8 min. Cool down 8 min. This double lactate day directly attacks your 7.46 mmol/L recovery score.'},
+    {time:'PM (2hrs after GA2)',tags:['set'],title:'Set Piece Session C — Extended',desc:'Block 1 (20 min): Free kicks 22–27m with wall + simulated keeper. Target 50% on target at 25m. Both sides. Both feet.\nBlock 2 (15 min): All 4 corner combos — 10 reps each = 40 deliveries.\nBlock 3 (10 min): Penalties both feet — same routine every time.'}
+  ]},
+  {day:10,date:'Tue 10 Jun',theme:'Recovery · Technical',load:'low',sessions:[
+    {time:'AM',tags:['rest','gym'],title:'REKOM + Upper Body',desc:'REKOM 25 min @>6:16/km — active recovery. Upper body after 60 min: Pull-ups 4×8 · Cable rows 3×12 · Shoulder press 3×10 · Copenhagen planks 3×12 · Rotational med ball 3×12.'},
+    {time:'PM',tags:['tech'],title:'Finishing Session E — Full Combination (75 min)',desc:'Block 1 (25 min): Free kicks with wall + keeper. 18–28m. Both sides. Both feet. Compare vs Day 3 and Day 6.\nBlock 2 (25 min): Weak foot only — all angles, volleys, cut-inside-finish. Every rep quiet eye.\nBlock 3 (25 min): 2v1 scenarios. 2 cones as defenders. Read which side covered → take opposite. Cut pass → shoot. Sets for shot → pass.'}
+  ]},
+  {day:11,date:'Wed 11 Jun',theme:'Lactate · Technical',load:'high',sessions:[
+    {time:'AM — 10:00',tags:['lact'],title:'GA2 Extended — Peak Volume',desc:'Warm up 10 min → 4×10 min @3:54–4:15/km · 2.5 min REKOM jog → Cool down 8 min. 40 min total threshold stimulus. Peak GA2 volume this block.'},
+    {time:'PM — 3hrs after GA2',tags:['tech'],title:'Finishing Session F — Fatigue State',desc:'Block 1 (20 min): 6×20m sprints → immediately receive pass → shoot. 8 times. This is 80th minute training.\nBlock 2 (20 min): Combination play — late runs, first-time finishes, both feet. 20 reps.\nBlock 3 (20 min): Free kicks 22–25m fatigued. Same routine. Composure is a skill.'}
+  ]},
+  {day:12,date:'Thu 12 Jun',theme:'Recovery · Set Pieces',load:'low',sessions:[
+    {time:'AM',tags:['rest'],title:'Complete Rest + Visualization',desc:'Foot/arch only (10 min). Visualization (10 min): MD-1 night, free kick awarded 23m. Same routine. Ball curls top corner.'},
+    {time:'PM',tags:['set'],title:'Set Piece Session D — Full Block (75 min)',desc:'Block 1 (25 min): Free kicks 22–28m with wall + keeper. Target: 50%+ on target at 25m dominant, 40%+ at 20m weak.\nBlock 2 (30 min): All 4 corner combos, 10 reps each = 40 deliveries. Focus: flight consistency.\nBlock 3 (20 min): Penalties 15 reps each foot. Track conversion vs Day 9.'}
+  ]},
+  {day:13,date:'Fri 13 Jun',theme:'Speed Test · Lactate · Technical',load:'high',sessions:[
+    {time:'AM — 9:00',tags:['power'],title:'📊 30m Sprint Re-Test',desc:'3 attempts from standing. Record best. Compare to Day 1 baseline. 12 days of work — you should see clear improvement.'},
+    {time:'Mid-Morning (90 min after test)',tags:['lact'],title:'Final WSA Session',desc:'Warm up 8 min → 6×45 sec @<3:54/km · 90 sec active REKOM jog → Cool down 8 min. Longer efforts than Week 1 (45 sec vs 35 sec).'},
+    {time:'PM — 3hrs after WSA',tags:['tech'],title:'Finishing Session G — Best of the Block',desc:'No new drills. Only your best work from 13 days. The drill where you scored most. The free kick distance where you felt best. The weak foot pattern most natural. Track final accuracy — this becomes Season Week 1 baseline.'}
+  ]},
+  {day:14,date:'Sat 14 Jun',theme:'Technical · Taper',load:'rest',sessions:[
+    {time:'AM',tags:['power'],title:'CNS Primer — 20 min only',desc:'2×6×15m sprint repeats. Full rest between. Keeps CNS sharp. Not a sprint session — a primer.'},
+    {time:'PM',tags:['tech'],title:'Final Technical Session — Confidence',desc:'Free kicks from most confident distance. Best finishing drill. Weak foot cut-inside. Penalties ×10.\nOne purpose: arrive at pre-season with the ball feeling automatic.\nTonight: Sauna 15 min. Affirmations. Visualization: walking into pre-season tomorrow, technically ahead of everyone in that room. Sleep early.'}
+  ]}
+];
+
+function buildIndividualSchedule() {
+  const container = document.getElementById('individual-days');
+  const now = new Date();
+  const startDate = new Date('2025-06-01');
+  const loadColors = {high:'var(--red)',medium:'var(--gold)',low:'var(--green)',rest:'var(--blue)',taper:'var(--blue)'};
+
+  INDIVIDUAL_DAYS.forEach(d => {
+    const dayDate = new Date(startDate);
+    dayDate.setDate(startDate.getDate() + d.day - 1);
+    const isToday = now.toDateString() === dayDate.toDateString();
+
+    const card = document.createElement('div');
+    card.className = `iday-card ${isToday?'today':''}`;
+
+    const sessHtml = d.sessions.map(s=>`
+      <div class="session-block">
+        <div class="sb-time">${s.time}</div>
+        ${s.tags.map(t=>`<span class="tag tag-${t}">${t}</span>`).join('')}
+        <div class="sb-title">${s.title}</div>
+        <div class="sb-desc">${s.desc.replace(/\n/g,'<br>')}</div>
+      </div>`).join('<hr style="border:none;border-top:1px solid var(--border);margin:10px 0">');
+
+    card.innerHTML = `
+      <div class="iday-header" onclick="toggleIday(this)">
+        <div style="display:flex;align-items:center;gap:10px">
+          ${isToday?'<span class="badge badge-today">TODAY</span>':''}
+          <div class="iday-num">${d.day}</div>
+          <div class="iday-info">
+            <div class="iday-date">${d.date}</div>
+            <div class="iday-theme">${d.theme}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-family:var(--mono);font-size:8px;color:${loadColors[d.load]||'var(--muted)'};letter-spacing:.1em">${d.load.toUpperCase()}</span>
+          <span style="color:var(--muted);font-size:14px;transition:transform .2s" class="iday-expand">▾</span>
+        </div>
+      </div>
+      <div class="iday-body ${isToday?'open':''}">${sessHtml}</div>`;
+    container.appendChild(card);
+    if(isToday) card.querySelector('.iday-expand').classList.add('open');
+  });
+}
+
+function toggleIday(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.iday-expand');
+  body.classList.toggle('open');
+  if(arrow) arrow.style.transform = body.classList.contains('open')?'rotate(180deg)':'';
+}
+
+// ── ACTIVATION PROTOCOL ───────────────────────────────────────────────
+const ACT_DATA = {
+  standard:[
+    {phase:'Phase 1 — Bike Warm-Up',name:'Stationary Bike',detail:'8–10 min · Easy pace, build HR gradually · Increase blood flow and joint temperature'},
+    {phase:'Phase 2 — Hip Mobility + CARs',name:'Hip Circles (CARs)',detail:'10 each direction · Full range, controlled · Both legs'},
+    {phase:'',name:'90/90 Hip Stretch',detail:'30 sec each side · Keep torso upright'},
+    {phase:'',name:"World's Greatest Stretch",detail:'5 reps each side · Thoracic rotation emphasis'},
+    {phase:'Phase 3 — Glute + Hamstring Activation',name:'Glute Bridges',detail:'2×12 · Hold 2 sec at top · Drive hips fully'},
+    {phase:'',name:'Single-Leg Glute Bridge',detail:'2×8 each leg · Equal activation both sides — RF protection'},
+    {phase:'',name:'Nordic Curl Eccentric',detail:'2×5 · 4-count slow eccentric · Non-negotiable every session'},
+    {phase:'',name:'Bodyweight RDL',detail:'2×10 · Controlled hip hinge, feel hamstring load'},
+    {phase:'Phase 4 — Adductor + Hip Flexor',name:'Side-Lying Leg Raises',detail:'2×12 each · Slow and controlled'},
+    {phase:'',name:'Copenhagen Side Plank (isometric)',detail:'2×20 sec each · Adductor protection'},
+    {phase:'',name:'Hip Flexor Lunge Stretch',detail:'30 sec each side · Posterior tilt pelvis'},
+    {phase:'Phase 5 — Core Anti-Rotation',name:'Dead Bugs',detail:'2×10 · Opposite arm + leg · Lower back flat throughout'},
+    {phase:'',name:'Pallof Press',detail:'2×10 each side · Anti-rotation core stability'},
+    {phase:'Phase 6 — Plyometric Potentiation',name:'Ankle Pogo Hops',detail:'2×15 · Minimal knee bend, stiff ankle, fast ground contact'},
+    {phase:'',name:'Lateral Bounds',detail:'2×6 each direction · Stick landing 1 second'},
+    {phase:'',name:'Explosive Squat Jump',detail:'2×5 · Max effort, soft landing, full recovery between'},
+    {phase:'Foot / Arch Protocol (Daily)',name:'Toe Spread + Short Foot',detail:'3×10 each · Spread toes, dome arch without curling'},
+    {phase:'',name:'Calf Raises on Step',detail:'2×15 slow · Full range, feel arch load'},
+    {phase:'',name:'Towel Scrunches',detail:'1 min each foot · Scrunch towel with toes'},
+    {phase:'',name:'Single-Leg Balance',detail:'30 sec each · Eyes closed progression when easy'}
+  ],
+  matchday:[
+    {phase:'Phase 1 — Light Bike',name:'Stationary Bike',detail:'6 min · Build HR gently. Prime not tire.'},
+    {phase:'Phase 2 — Mobility',name:'Hip CARs',detail:'8 each direction · Full range, controlled'},
+    {phase:'',name:"World's Greatest Stretch",detail:'3 reps each side · Light, fluid'},
+    {phase:'Phase 3 — Activation',name:'Glute Bridges',detail:'1×10 · Activation only'},
+    {phase:'',name:'Nordic Curl Eccentric — LIGHT',detail:'1×4 · 3-count eccentric. Activate — do not fatigue.'},
+    {phase:'Phase 4 — Core',name:'Dead Bugs',detail:'1×8 · Core switch-on only'},
+    {phase:'Phase 5 — CNS Primer',name:'Ankle Pogo Hops',detail:'2×10 · Fast, reactive, CNS firing'},
+    {phase:'',name:'Explosive Squat Jump',detail:'3×3 · Max effort, full rest. Priming not training.'},
+    {phase:'',name:'3× 15m Sprint Buildups',detail:'Build 60% → 90%. Last one is sharp. Legs ready.'}
+  ]
+};
+
+let currentAct = 'standard';
+let actChecked = {};
+
+function buildActivation(type) {
+  const list = document.getElementById('act-list');
+  list.innerHTML = '';
+  let phase = '';
+  ACT_DATA[type].forEach((ex,i) => {
+    if(ex.phase && ex.phase !== phase) {
+      phase = ex.phase;
+      const ph = document.createElement('div');
+      ph.className = 'ex-phase';
+      ph.textContent = ex.phase;
+      list.appendChild(ph);
+    }
+    const item = document.createElement('div');
+    item.className = 'ex-item';
+    const key = `${type}_${i}`;
+    item.innerHTML = `
+      <div class="check-circle ${actChecked[key]?'checked':''}" onclick="toggleAct('${key}',this,${ACT_DATA[type].length})"></div>
+      <div>
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-detail">${ex.detail}</div>
+      </div>`;
+    list.appendChild(item);
+  });
+  updateActProgress(type);
+}
+
+function toggleAct(key, el, total) {
+  actChecked[key] = !actChecked[key];
+  el.classList.toggle('checked', actChecked[key]);
+  updateActProgress(currentAct);
+}
+
+function updateActProgress(type) {
+  const total = ACT_DATA[type].length;
+  let done = 0;
+  ACT_DATA[type].forEach((_,i) => { if(actChecked[`${type}_${i}`]) done++; });
+  const pct = Math.round((done/total)*100);
+  document.getElementById('act-prog-bar').style.width = pct+'%';
+  document.getElementById('act-prog-bar').style.background = pct===100?'var(--gold)':'var(--green)';
+  document.getElementById('act-prog-text').textContent = `${done} of ${total} completed${pct===100?' — Ready ✓':''}`;
+}
+
+function switchAct(type, btn) {
+  currentAct = type;
+  document.querySelectorAll('.pill-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildActivation(type);
+}
+
+function resetAct() {
+  ACT_DATA[currentAct].forEach((_,i) => { actChecked[`${currentAct}_${i}`] = false; });
+  buildActivation(currentAct);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+initHome();
+buildIndividualSchedule();
+buildActivation('standard');
+loadSavedSchedule();
+</script>
+</body>
+</html>
